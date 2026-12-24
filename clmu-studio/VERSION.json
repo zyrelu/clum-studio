@@ -1,0 +1,9 @@
+{
+  "tag": "ctsm5.4.069",
+  "commit": "5e1da3a64f758991cf0c0b52f30cf5e3646099bf",
+  "committed": "2026-11-13 13:37:47 -0700",
+  "summary": "Merge b4b-dev to master 2026-11-12",
+  "repository": "https://github.com/ESCOMP/CTSM",
+  "local_path": "/home/shiqi/shiqi04/zy/code/CTSM",
+  "clm_physics": "clm6_0"
+}

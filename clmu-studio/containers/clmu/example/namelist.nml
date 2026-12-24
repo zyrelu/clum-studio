@@ -1,0 +1,6 @@
+&clmu_inparm
+  urban_hac = 'ON_WASTEHEAT'
+  urban_explicit_ac = .true.
+  building_temp_method = 1
+  building_humidity_mode = 0
+/

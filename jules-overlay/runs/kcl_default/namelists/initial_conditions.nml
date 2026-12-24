@@ -1,0 +1,5 @@
+&jules_initial
+  dump_file=.true.
+  file='/home/shiqi/shiqi04/zy/jules/example/initial_state/UK-KingsCollege_default_spinup_end_20120401.nc'
+  total_snow=.false.
+/

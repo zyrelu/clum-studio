@@ -1,0 +1,8 @@
+.venv
+library
+__pycache__
+**/__pycache__
+runtime
+static
+*.bak
+containers/jules/context

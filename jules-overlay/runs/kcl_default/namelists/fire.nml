@@ -1,0 +1,6 @@
+&jules_inferno
+/
+
+&jules_fire_weather_index
+  l_fire_weather_index = .false.
+/

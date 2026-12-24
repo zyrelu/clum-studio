@@ -1,0 +1,24 @@
+{
+  "engine": "clmu",
+  "case_layout": {
+    "/case/config.json": "Surface parameters, building controls, optional inline forcing.",
+    "/case/surface.json": "Optional overlay of canyon geometry and albedo.",
+    "/case/forcing.csv": "Hourly CSV. Required columns: tair_c, sw_down. Optional: hour, lw_down, wind, rh, sw_dir, sw_dif.",
+    "/case/namelist.nml": "Optional &clmu_inparm (urban_hac, urban_explicit_ac, building_temp_method, building_humidity_mode).",
+    "/case/output/result.json": "Full simulate() JSON.",
+    "/case/output/hours.csv": "Hourly traces.",
+    "/case/output/namelist.nml": "Generated CLMU namelist card."
+  },
+  "surface": {
+    "canyon_hwr": "Canyon height / width",
+    "ht_roof": "Roof height m",
+    "wtlunit_roof": "Roof fraction of the urban unit",
+    "wtroad_perv": "Pervious fraction of the road",
+    "alb_roof": "Roof albedo",
+    "alb_wall": "Wall albedo",
+    "alb_improad": "Impervious road albedo",
+    "alb_perroad": "Pervious road albedo",
+    "urban_hac": "OFF | ON | ON_WASTEHEAT"
+  },
+  "forcing_csv": ["tair_c", "sw_down", "hour", "lw_down", "wind", "rh", "sw_dir", "sw_dif"]
+}

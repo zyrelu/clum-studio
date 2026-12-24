@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run the JULES app with the jules conda environment.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PYTHON="${JULES_PYTHON:-/home/shiqi/shiqi04/miniconda3/envs/jules/bin/python}"
+export PYTHONUNBUFFERED=1
+export PYTHONPATH="${ROOT}${PYTHONPATH:+:$PYTHONPATH}"
+export LD_LIBRARY_PATH="/home/shiqi/shiqi04/miniconda3/envs/jules/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$PYTHON" -m jules_app "$@"

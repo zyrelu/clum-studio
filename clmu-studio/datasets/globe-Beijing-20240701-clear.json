@@ -1,0 +1,9 @@
+{
+  "id": "globe-Beijing-20240701-clear",
+  "kind": "csv",
+  "label": "Beijing 2024-07-01 (clear-sky)",
+  "filename": "globe-Beijing-20240701-clear.csv",
+  "path": "/datadisk1/zhangyu/code/clmu-studio/datasets/globe-Beijing-20240701-clear.csv",
+  "bytes": 2524,
+  "builtin": false
+}

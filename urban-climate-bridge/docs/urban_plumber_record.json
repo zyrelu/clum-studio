@@ -1,0 +1,278 @@
+{
+  "created": "2022-09-22T23:08:00.118342+00:00",
+  "modified": "2023-01-16T22:17:43.278127+00:00",
+  "id": 7104984,
+  "conceptrecid": "5517550",
+  "doi": "10.5281/zenodo.7104984",
+  "conceptdoi": "10.5281/zenodo.5517550",
+  "doi_url": "https://doi.org/10.5281/zenodo.7104984",
+  "metadata": {
+    "title": "Data for \"Harmonized gap-filled dataset from 20 urban flux tower sites\" for the Urban-PLUMBER project",
+    "doi": "10.5281/zenodo.7104984",
+    "publication_date": "2022-09-22",
+    "description": "<p>Flux tower observations, model spin-up and site characteristics data&nbsp;for&nbsp;Urban-PLUMBER sites&nbsp;associated with the manuscript:</p>\n\n<blockquote>\n<p>&quot;Harmonized, gap-filled dataset from 20 urban flux tower sites&quot;&nbsp;</p>\n\n<p><a href=\"https://doi.org/10.5194/essd-14-5157-2022\">https://doi.org/10.5194/essd-14-5157-2022</a></p>\n</blockquote>\n\n<p>Use of any data must give credit through citation of the above manuscript and other site sources as appropriate (see below).&nbsp;We recommend data users consult with site contributing authors and/or the coordination team in the project planning stage.&nbsp;Relevant site contacts are included in site metadata.&nbsp;</p>\n\n<p><strong>Data can be downloaded from the bottom of this page.&nbsp;</strong></p>\n\n<table>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p><strong>Sitename</strong></p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p><strong>City</strong></p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p><strong>Country</strong></p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p><strong>Observed period</strong></p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p><strong>References</strong></p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>AU-Preston</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Melbourne</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Australia</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Aug 2003 &ndash; Nov 2004</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Coutts et al., 2007a, b)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>AU-SurreyHills</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Melbourne</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Australia</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Feb 2004 &ndash; Jul 2004</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Coutts et al., 2007a, b)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>CA-Sunset</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Vancouver</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Canada</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jan 2012 &ndash; Dec 2016</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Christen et al., 2011; Crawford and Christen, 2015)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>FI-Kumpula</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Helsinki</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Finland</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Dec 2010 &ndash; Dec 2013</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Karsisto et al., 2016)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>FI-Torni</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Helsinki</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Finland</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Dec 2010 &ndash; Dec 2013</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(J&auml;rvi et al., 2018; Nordbo et al., 2013)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>FR-Capitole</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Toulouse</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>France</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Feb 2004 &ndash; Mar 2005</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Masson et al., 2008; Goret et al., 2019)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>GR-HECKOR</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Heraklion</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Greece</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jun 2019 &ndash; Jun 2020</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Stagakis et al., 2019)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>JP-Yoyogi</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Tokyo</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Japan</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Mar 2016 &ndash; Mar 2020</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Hirano et al., 2015; Ishidoya et al., 2020)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>KR-Jungnang</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Seoul</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>South Korea</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jan 2017 &ndash; Apr 2019</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Jo et al., n.d.; Hong et al., 2020)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>KR-Ochang</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Ochang</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>South Korea</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jun 2015 &ndash; Jul 2017</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Hong et al., 2019, 2020)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>MX-Escandon</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Mexico City</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Mexico</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jun 2011 &ndash; Sep 2012</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Velasco et al., 2011, 2014)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>NL-Amsterdam</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Amsterdam</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Netherlands</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jan 2019 &ndash; Oct 2020</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Steeneveld et al., 2020)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>PL-Lipowa</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>\u0141&oacute;d\u017a</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Poland</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jan 2008 &ndash; Dec 2012</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Fortuniak et al., 2013; Pawlak et al., 2011)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>PL-Narutowicza</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>\u0141&oacute;d\u017a</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Poland</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jan 2008 &ndash; Dec 2012</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Fortuniak et al., 2013, 2006)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>SG-TelokKurau</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Singapore</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Singapore</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Feb 2015 &ndash; Feb 2016</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Roth et al., 2017)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>UK-KingsCollege</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>London</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>UK</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Apr 2012 &ndash; Jan 2014</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Bjorkegren et al., 2015; Kotthaus and Grimmond, 2014a, b)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>UK-Swindon</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Swindon</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>UK</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>May 2011 &ndash; Apr 2013</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Ward et al., 2013)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>US-Baltimore</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Baltimore</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>USA</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jan 2002 &ndash; Jan 2007</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Crawford et al., 2011)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>US-Minneapolis</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Minneapolis</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>USA</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Jun 2006 &ndash; May 2009</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Peters et al., 2011; Menzer and McFadden, 2017)</p>\n\t\t\t</td>\n\t\t</tr>\n\t\t<tr>\n\t\t\t<td>\n\t\t\t<p>US-WestPhoenix</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Phoenix</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>USA</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>Dec 2011 &ndash; Jan 2013</p>\n\t\t\t</td>\n\t\t\t<td>\n\t\t\t<p>(Chow, 2017; Chow et al., 2014)</p>\n\t\t\t</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n<p>For further site information and timeseries plots see <a href=\"https://urban-plumber.github.io/sites\">https://urban-plumber.github.io/sites</a>.</p>\n\n<p>For processing code see <a href=\"https://github.com/matlipson/urban-plumber_pipeline\">https://github.com/matlipson/urban-plumber_pipeline</a>.</p>\n\n<p><strong>Data</strong></p>\n\n<p>Two data archives are available on this page.</p>\n\n<ul>\n\t<li>The full collection includes all observed, gap-filled, spin-up and site characteristic data, in both netcdf and text form.</li>\n\t<li>The &quot;obs_only&quot; archive includes a duplicate of site observation timeseries (after quality control) in a single netcdf file.</li>\n</ul>\n\n<p><strong>Full collection</strong></p>\n\n<p>The full archive includes site folders with:</p>\n\n<ul>\n\t<li><code>index.html</code>: A summary page with site characteristics and timeseries plots.</li>\n\t<li><code>SITENAME_sitedata_v1.csv</code>: comma separated file for numerical site characteristics e.g. location, surface cover fraction etc.</li>\n\t<li><code>timeseries/</code>&nbsp;(following files are available as netCDF and txt)\n\t<ul>\n\t\t<li><code>SITENAME_raw_observations_v1</code>: site observed timeseries before project-wide quality control.</li>\n\t\t<li><code>SITENAME_clean_observations_v1</code>: site observed timeseries after project-wide quality control.</li>\n\t\t<li><code>SITENAME_metforcing_v1</code>: gap-filled and prepended (10yr spinup) site observation forcing dataset for model evaluation.</li>\n\t\t<li><code>SITENAME_era5_corrected_v1</code>: site ERA5 surface data (1990-2020) with bias corrections as applied in the final dataset.</li>\n\t</ul>\n\t</li>\n</ul>\n\n<p><strong>&quot;Obs Only&quot;</strong></p>\n\n<p>This archive contains duplicate data from the full collection (observations after QC):</p>\n\n<ul>\n\t<li><code>UP_all_clean_observations_UTC_v1.nc</code>: in coordinated universal time (UTC)</li>\n\t<li><code>UP_all_clean_observations_localstandardtime_v1.nc</code>: in local standard time</li>\n</ul>\n\n<p><strong>Site references</strong></p>\n\n<p>Bjorkegren, A. B., Grimmond, C. S. B., Kotthaus, S., and Malamud, B. D.: CO2 emission estimation in the urban environment: Measurement of the CO2 storage term, Atmospheric Environment, 122, 775&ndash;790, https://doi.org/10.1016/j.atmosenv.2015.10.012, 2015.</p>\n\n<p>Chow, W.: Eddy covariance data measured at the CAP LTER flux tower located in the west Phoenix, AZ neighborhood of Maryvale from 2011-12-16 through 2012-12-31, https://doi.org/10.6073/PASTA/FED17D67583EDA16C439216CA40B0669, 2017.</p>\n\n<p>Chow, W. T. L., Volo, T. J., Vivoni, E. R., Jenerette, G. D., and Ruddell, B. L.: Seasonal dynamics of a suburban energy balance in Phoenix, Arizona, International Journal of Climatology, 34, 3863&ndash;3880, https://doi.org/10.1002/joc.3947, 2014.</p>\n\n<p>Christen, A., Coops, N. C., Crawford, B. R., Kellett, R., Liss, K. N., Olchovski, I., Tooke, T. R., van der Laan, M., and Voogt, J. A.: Validation of modeled carbon-dioxide emissions from an urban neighborhood with direct eddy-covariance measurements, Atmospheric Environment, 45, 6057&ndash;6069, https://doi.org/10.1016/j.atmosenv.2011.07.040, 2011.</p>\n\n<p>Coutts, A. M., Beringer, J., and Tapper, N. J.: Characteristics influencing the variability of urban CO2 fluxes in Melbourne, Australia, Atmospheric Environment, 41, 51&ndash;62, https://doi.org/10.1016/j.atmosenv.2006.08.030, 2007a.</p>\n\n<p>Coutts, A. M., Beringer, J., and Tapper, N. J.: Impact of Increasing Urban Density on Local Climate: Spatial and Temporal Variations in the Surface Energy Balance in Melbourne, Australia, J. Appl. Meteor. Climatol., 46, 477&ndash;493, https://doi.org/10.1175/JAM2462.1, 2007b.</p>\n\n<p>Crawford, B. and Christen, A.: Spatial source attribution of measured urban eddy covariance CO2 fluxes, Theor Appl Climatol, 119, 733&ndash;755, https://doi.org/10.1007/s00704-014-1124-0, 2015.</p>\n\n<p>Crawford, B., Grimmond, C. S. B., and Christen, A.: Five years of carbon dioxide fluxes measurements in a highly vegetated suburban area, Atmospheric Environment, 45, 896&ndash;905, https://doi.org/10.1016/j.atmosenv.2010.11.017, 2011.</p>\n\n<p>Fortuniak, K., K\u0142ysik, K., and Siedlecki, M.: New measurements of the energy balance components in \u0141&oacute;d\u017a, in: Preprints, sixth International Conference on Urban Climate: 12-16 June, 2006, G&ouml;teborg, Sweden, Sixth International Conference On Urban Climate, G&ouml;teborg, Sweden, 64&ndash;67, 2006.</p>\n\n<p>Fortuniak, K., Pawlak, W., and Siedlecki, M.: Integral Turbulence Statistics Over a Central European City Centre, Boundary Layer Meteorology; Dordrecht, 146, 257&ndash;276, https://doi.org/10.1007/s10546-012-9762-1, 2013.</p>\n\n<p>Goret, M., Masson, V., Schoetter, R., and Moine, M.-P.: Inclusion of CO2 flux modelling in an urban canopy layer model and an evaluation over an old European city centre, Atmospheric Environment: X, 3, 100042, https://doi.org/10.1016/j.aeaoa.2019.100042, 2019.</p>\n\n<p>Hirano, T., Sugawara, H., Murayama, S., and Kondo, H.: Diurnal Variation of CO2 Flux in an Urban Area of Tokyo, Sola, 11, 100&ndash;103, https://doi.org/10.2151/sola.2015-024, 2015.</p>\n\n<p>Hong, J., Lee, K., and Hong, J.-W.: Observational data of Ochang and Jungnang in Korea, 2020.</p>\n\n<p>Hong, J.-W., Hong, J., Chun, J., Lee, Y. H., Chang, L.-S., Lee, J.-B., Yi, K., Park, Y.-S., Byun, Y.-H., and Joo, S.: Comparative assessment of net CO2 exchange across an urbanization gradient in Korea based on eddy covariance measurements, Carbon Balance and Management, 14, 13, https://doi.org/10.1186/s13021-019-0128-6, 2019.</p>\n\n<p>Ishidoya, S., Sugawara, H., Terao, Y., Kaneyasu, N., Aoki, N., Tsuboi, K., and Kondo, H.: O2\u202f: CO2 exchange ratio for net turbulent flux observed in an urban area of Tokyo, Japan, and its application to an evaluation of anthropogenic CO2 emissions, Atmospheric Chemistry and Physics, 20, 5293&ndash;5308, https://doi.org/10.5194/acp-20-5293-2020, 2020.</p>\n\n<p>J&auml;rvi, L., Rannik, &Uuml;., Kokkonen, T. V., Kurppa, M., Karppinen, A., Kouznetsov, R. D., Rantala, P., Vesala, T., and Wood, C. R.: Uncertainty of eddy covariance flux measurements over an urban area based on two towers, Atmospheric Measurement Techniques, 11, 5421&ndash;5438, https://doi.org/10.5194/amt-11-5421-2018, 2018.</p>\n\n<p>Jo, S., Hong, J.-W., and Hong, J.: The observational flux measurement data of suburban and low-residential areas in Korea (in preparation), n.d.</p>\n\n<p>Karsisto, P., Fortelius, C., Demuzere, M., Grimmond, C. S. B., W., O. K., Kouznetsov, R., Masson, V., and J&auml;rvi, L.: Seasonal surface urban energy balance and wintertime stability simulated using three land\u2010surface models in the high\u2010latitude city Helsinki, Q.J.R. Meteorol. Soc., 142, 401&ndash;417, https://doi.org/10.1002/qj.2659, 2016.</p>\n\n<p>Kotthaus, S. and Grimmond, C. S. B.: Energy exchange in a dense urban environment &ndash; Part I: Temporal variability of long-term observations in central London, Urban Climate, 10, Part 2, 261&ndash;280, https://doi.org/10.1016/j.uclim.2013.10.002, 2014a.</p>\n\n<p>Kotthaus, S. and Grimmond, C. S. B.: Energy exchange in a dense urban environment &ndash; Part II: Impact of spatial heterogeneity of the surface, Urban Climate, 10, Part 2, 281&ndash;307, https://doi.org/10.1016/j.uclim.2013.10.001, 2014b.</p>\n\n<p>Masson, V., Gomes, L., Pigeon, G., Liousse, C., Pont, V., Lagouarde, J.-P., Voogt, J., Salmond, J., Oke, T. R., Hidalgo, J., Legain, D., Garrouste, O., Lac, C., Connan, O., Briottet, X., Lach&eacute;rade, S., and Tulet, P.: The Canopy and Aerosol Particles Interactions in TOulouse Urban Layer (CAPITOUL) experiment, Meteorol Atmos Phys, 102, 135, https://doi.org/10.1007/s00703-008-0289-4, 2008.</p>\n\n<p>Menzer, O. and McFadden, J. P.: Statistical partitioning of a three-year time series of direct urban net CO2 flux measurements into biogenic and anthropogenic components, Atmospheric Environment, 170, 319&ndash;333, https://doi.org/10.1016/j.atmosenv.2017.09.049, 2017.</p>\n\n<p>Nordbo, A., J&auml;rvi, L., Haapanala, S., Moilanen, J., and Vesala, T.: Intra-City Variation in Urban Morphology and Turbulence Structure in Helsinki, Finland, Boundary-Layer Meteorol, 146, 469&ndash;496, https://doi.org/10.1007/s10546-012-9773-y, 2013.</p>\n\n<p>Pawlak, W., Fortuniak, K., and Siedlecki, M.: Carbon dioxide flux in the centre of \u0141&oacute;d\u017a, Poland&mdash;analysis of a 2-year eddy covariance measurement data set, International Journal of Climatology, 31, 232&ndash;243, https://doi.org/10.1002/joc.2247, 2011.</p>\n\n<p>Peters, E. B., Hiller, R. V., and McFadden, J. P.: Seasonal contributions of vegetation types to suburban evapotranspiration, Journal of Geophysical Research: Biogeosciences, 116, https://doi.org/10.1029/2010JG001463, 2011.</p>\n\n<p>Roth, M., Jansson, C., and Velasco, E.: Multi-year energy balance and carbon dioxide fluxes over a residential neighbourhood in a tropical city, Int. J. Climatol., 37, 2679&ndash;2698, https://doi.org/10.1002/joc.4873, 2017.</p>\n\n<p>Stagakis, S., Chrysoulakis, N., Spyridakis, N., Feigenwinter, C., and Vogt, R.: Eddy Covariance measurements and source partitioning of CO2 emissions in an urban environment: Application for Heraklion, Greece, Atmospheric Environment, 201, 278&ndash;292, https://doi.org/10.1016/j.atmosenv.2019.01.009, 2019.</p>\n\n<p>Steeneveld, G.-J., Horst, S. van der, and Heusinkveld, B.: Observing the surface radiation and energy balance, carbon dioxide and methane fluxes over the city centre of Amsterdam, Copernicus Meetings, https://doi.org/10.5194/egusphere-egu2020-1547, 2020.</p>\n\n<p>Velasco, E., Pressley, S., Grivicke, R., Allwine, E., Molina, L. T., and Lamb, B.: Energy balance in urban Mexico City: observation and parameterization during the MILAGRO/MCMA-2006 field campaign, Theor Appl Climatol, 103, 501&ndash;517, https://doi.org/10.1007/s00704-010-0314-7, 2011.</p>\n\n<p>Velasco, E., Roth, M., Tan, S. H., Quak, M., Nabarro, S. D. A., and Norford, L.: The role of vegetation in the CO2 flux from a tropical urban neighbourhood, Atmospheric Chemistry and Physics, 13, 10185&ndash;10202, https://doi.org/10.5194/acp-13-10185-2013, 2013.</p>\n\n<p>Velasco, E., Perrusquia, R., Jim&eacute;nez, E., Hern&aacute;ndez, F., Camacho, P., Rodr&iacute;guez, S., Retama, A., and Molina, L. T.: Sources and sinks of carbon dioxide in a neighborhood of Mexico City, Atmospheric Environment, 97, 226&ndash;238, https://doi.org/10.1016/j.atmosenv.2014.08.018, 2014.</p>\n\n<p>Ward, H. C., Evans, J. G., and Grimmond, C. S. B.: Multi-season eddy covariance observations of energy, water and carbon fluxes over a suburban area in Swindon, UK, Atmospheric Chemistry and Physics, 13, 4645&ndash;4666, https://doi.org/10.5194/acp-13-4645-2013, 2013.</p>",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Mathew Lipson",
+        "affiliation": "UNSW Sydney",
+        "orcid": "0000-0001-5322-1796"
+      },
+      {
+        "name": "Sue Grimmond",
+        "affiliation": "University of Reading",
+        "orcid": "0000-0002-3166-9415"
+      },
+      {
+        "name": "Martin Best",
+        "affiliation": "Met Office, UK",
+        "orcid": "0000-0003-4468-876X"
+      },
+      {
+        "name": "Winston Chow",
+        "affiliation": "Singapore Management University",
+        "orcid": "0000-0003-1819-597X"
+      },
+      {
+        "name": "Andreas Christen",
+        "affiliation": "University of Freiburg",
+        "orcid": "0000-0003-3864-1703"
+      },
+      {
+        "name": "Nektarios Chrysoulakis",
+        "affiliation": "Institute of Applied and Computational Mathematics",
+        "orcid": "0000-0002-5208-626X"
+      },
+      {
+        "name": "Andrew Coutts",
+        "affiliation": "Monash University"
+      },
+      {
+        "name": "Ben Crawford",
+        "affiliation": "University of Colorado",
+        "orcid": "0000-0003-3820-7982"
+      },
+      {
+        "name": "Stevan Earl",
+        "affiliation": "Arizona State University",
+        "orcid": "0000-0002-4465-452X"
+      },
+      {
+        "name": "Jonathan Evans",
+        "affiliation": "UK Centre for Ecology & Hydrology",
+        "orcid": "0000-0003-4194-1416"
+      },
+      {
+        "name": "Krzysztof Fortuniak",
+        "affiliation": "University of Lodz",
+        "orcid": "0000-0001-7043-8751"
+      },
+      {
+        "name": "Bert G. Heusinkveld",
+        "affiliation": "Wageningen University",
+        "orcid": "0000-0001-7844-8989"
+      },
+      {
+        "name": "Je-Woo Hong",
+        "affiliation": "Korea Environment Institute",
+        "orcid": "0000-0001-8769-0312"
+      },
+      {
+        "name": "Jinkyu Hong",
+        "affiliation": "Yonsei University",
+        "orcid": "0000-0003-0139-602X"
+      },
+      {
+        "name": "Leena J\u00e4rvi",
+        "affiliation": "University of Helsinki",
+        "orcid": "0000-0002-5224-3448"
+      },
+      {
+        "name": "Sungsoo Jo",
+        "affiliation": "Yonsei University",
+        "orcid": "0000-0003-0668-6042"
+      },
+      {
+        "name": "Yeon-Hee Kim",
+        "affiliation": "National Institute of Meteorological Sciences",
+        "orcid": "0000-0002-1157-3838"
+      },
+      {
+        "name": "Simone Kotthaus",
+        "affiliation": "Institut Polytechnique de Paris",
+        "orcid": "0000-0002-4051-0705"
+      },
+      {
+        "name": "Keunmin Lee",
+        "affiliation": "Yonsei University",
+        "orcid": "0000-0003-4765-3474"
+      },
+      {
+        "name": "Val\u00e9ry Masson",
+        "affiliation": "University of Toulouse, M\u00e9t\u00e9o-France and CNRS",
+        "orcid": "0000-0001-8807-0545"
+      },
+      {
+        "name": "Joseph P. McFadden",
+        "affiliation": "University of California",
+        "orcid": "0000-0002-5869-7774"
+      },
+      {
+        "name": "Oliver Michels",
+        "affiliation": "Albert-Ludwigs-University",
+        "orcid": "0000-0002-0415-9962"
+      },
+      {
+        "name": "Wlodzimierz Pawlak",
+        "affiliation": "University of Lodz",
+        "orcid": "0000-0002-9785-4787"
+      },
+      {
+        "name": "Matthias Roth",
+        "affiliation": "National University of Singapore",
+        "orcid": "0000-0003-0747-3188"
+      },
+      {
+        "name": "Hirofumi Sugawara",
+        "affiliation": "National Defense Academy of Japan",
+        "orcid": "0000-0003-2000-6517"
+      },
+      {
+        "name": "Nigel Tapper",
+        "affiliation": "Monash University",
+        "orcid": "0000-0002-3207-9978"
+      },
+      {
+        "name": "Erik Velasco",
+        "affiliation": null,
+        "orcid": "0000-0002-1870-5565"
+      },
+      {
+        "name": "Helen Claire Ward",
+        "affiliation": "University of Innsbruck",
+        "orcid": "0000-0001-8881-185X"
+      }
+    ],
+    "keywords": [
+      "eddy covariance",
+      "urban",
+      "flux tower",
+      "model evaluation",
+      "surface energy balance"
+    ],
+    "version": "v1",
+    "resource_type": {
+      "title": "Dataset",
+      "type": "dataset"
+    },
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "grants": [
+      {
+        "code": "CE170100023",
+        "internal_id": "10.13039/501100000923::CE170100023",
+        "funder": {
+          "name": "Australian Research Council",
+          "doi": "10.13039/501100000923",
+          "acronym": "ARC"
+        },
+        "title": "ARC Centres of Excellence - Grant ID: CE170100023",
+        "program": "ARC Centres of Excellence",
+        "url": "http://purl.org/au-research/grants/arc/CE170100023"
+      }
+    ],
+    "communities": [
+      {
+        "id": "arc-coe-clex-data"
+      }
+    ],
+    "relations": {
+      "version": [
+        {
+          "index": 2,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "5517550"
+          }
+        }
+      ]
+    }
+  },
+  "title": "Data for \"Harmonized gap-filled dataset from 20 urban flux tower sites\" for the Urban-PLUMBER project",
+  "links": {
+    "self": "https://zenodo.org/api/records/7104984",
+    "self_html": "https://zenodo.org/records/7104984",
+    "preview_html": "https://zenodo.org/records/7104984?preview=1",
+    "doi": "https://doi.org/10.5281/zenodo.7104984",
+    "self_doi": "https://doi.org/10.5281/zenodo.7104984",
+    "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.7104984",
+    "reserve_doi": "https://zenodo.org/api/records/7104984/draft/pids/doi",
+    "parent": "https://zenodo.org/api/records/5517550",
+    "parent_html": "https://zenodo.org/records/5517550",
+    "parent_doi": "https://doi.org/10.5281/zenodo.5517550",
+    "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.5517550",
+    "self_iiif_manifest": "https://zenodo.org/api/iiif/record:7104984/manifest",
+    "self_iiif_sequence": "https://zenodo.org/api/iiif/record:7104984/sequence/default",
+    "files": "https://zenodo.org/api/records/7104984/files",
+    "media_files": "https://zenodo.org/api/records/7104984/media-files",
+    "latest": "https://zenodo.org/api/records/7104984/versions/latest",
+    "latest_html": "https://zenodo.org/records/7104984/latest",
+    "versions": "https://zenodo.org/api/records/7104984/versions",
+    "draft": "https://zenodo.org/api/records/7104984/draft",
+    "access_links": "https://zenodo.org/api/records/7104984/access/links",
+    "access_grants": "https://zenodo.org/api/records/7104984/access/grants",
+    "access_users": "https://zenodo.org/api/records/7104984/access/users",
+    "access_request": "https://zenodo.org/api/records/7104984/access/request",
+    "access": "https://zenodo.org/api/records/7104984/access",
+    "communities": "https://zenodo.org/api/records/7104984/communities",
+    "communities-suggestions": "https://zenodo.org/api/records/7104984/communities-suggestions",
+    "request_deletion": "https://zenodo.org/api/records/7104984/request-deletion",
+    "file_modification": "https://zenodo.org/api/records/7104984/file-modification",
+    "quota_increase": "https://zenodo.org/api/records/7104984/quota-increase",
+    "requests": "https://zenodo.org/api/records/7104984/requests"
+  },
+  "updated": "2023-01-16T22:17:43.278127+00:00",
+  "recid": "7104984",
+  "revision": 15,
+  "files": [
+    {
+      "id": "15684ec3-96bb-4542-a0e1-8aefe5f8825d",
+      "key": "Urban-PLUMBER_FullCollection_v1.zip",
+      "size": 684314514,
+      "checksum": "md5:b8253cae3563884c288c29f1ac4d329d",
+      "links": {
+        "self": "https://zenodo.org/api/records/7104984/files/Urban-PLUMBER_FullCollection_v1.zip/content"
+      }
+    },
+    {
+      "id": "35b2d20d-c8b5-4c91-86e5-ac3f772801e2",
+      "key": "Urban-PLUMBER_obs_only_v1.zip",
+      "size": 41559845,
+      "checksum": "md5:d2ae78e433b0ef4c1425c5429db0e869",
+      "links": {
+        "self": "https://zenodo.org/api/records/7104984/files/Urban-PLUMBER_obs_only_v1.zip/content"
+      }
+    }
+  ],
+  "swh": {},
+  "owners": [
+    {
+      "id": "53341"
+    }
+  ],
+  "status": "published",
+  "stats": {
+    "downloads": 2299,
+    "unique_downloads": 1351,
+    "views": 5636,
+    "unique_views": 5183,
+    "version_downloads": 2050,
+    "version_unique_downloads": 1218,
+    "version_unique_views": 4112,
+    "version_views": 4483
+  },
+  "state": "done",
+  "submitted": true
+}

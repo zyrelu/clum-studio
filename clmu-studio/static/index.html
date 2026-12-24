@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban land-surface studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1220;
+    --ink: #e8eef6;
+    --muted: #9aa8b8;
+    --line: #2a3648;
+    --panel: #161f30;
+    --accent: #e08a3c;
+    --accent-2: #2f9e6b;
+    --danger: #d6452b;
+    --focus: #7eb8d4;
+    --shadow: 0 16px 40px rgba(4, 10, 18, 0.45);
+    --font: "IBM Plex Sans", "Liberation Sans", "Segoe UI", sans-serif;
+    --serif: "Source Serif 4", Georgia, "Liberation Serif", serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  *:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  body.app {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    background: var(--bg);
+    font: 16px/1.5 var(--font);
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px 0; }
+  .topbar h1 { font: 600 22px/1.15 var(--serif); margin: 0; color: var(--ink); }
+  .topbar p { margin: 2px 0 0; color: #b7c7d4; font-size: 13px; }
+  .rail { display: flex; gap: 8px; padding: 12px 20px 0; }
+  .rail button { display: flex; align-items: center; gap: 8px; color: #d5e4ef; background: transparent; border-color: rgba(255,255,255,0.16); }
+  .rail button b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.08); font-size: 12px; }
+  .rail button.active { background: #f4efe6; color: #102033; border-color: #f4efe6; }
+  .rail button.done b { background: #1f6b45; color: white; }
+  .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; padding: 10px 18px 16px; }
+  .globe-col { width: 250px; min-width: 250px; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 6px; }
+  #globe { width: 236px !important; height: 236px !important; background: transparent; border: 0; cursor: grab; display: block; }
+  .globe-caption { margin: 4px 0 0; text-align: center; color: #d5e4ef; font-size: 12px; max-width: 236px; }
+  .dock { min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+  .flow-status { height: 4px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 8px 20px 0; }
+  .flow-status i { display: block; height: 100%; width: 20%; background: linear-gradient(90deg, #f0c14b, #b8431f); transition: width 0.45s ease; }
+  body.running .globe-col { animation: globe-pulse 1.2s ease-in-out infinite; }
+  @keyframes globe-pulse { 50% { filter: drop-shadow(0 0 18px rgba(255, 183, 3, 0.7)); } }
+  body.running .flow-status i {
+    width: 100% !important;
+    background: linear-gradient(90deg, #f0c14b, #b8431f, #f0c14b);
+    background-size: 200% 100%;
+    animation: flow-shimmer 1.1s linear infinite;
+  }
+  @keyframes flow-shimmer { to { background-position: 200% 0; } }
+  .run-track {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 12px 12px 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: #1d2430;
+    border-radius: 14px;
+    position: relative;
+  }
+  .run-track[hidden] { display: none; }
+  .run-track li {
+    position: relative;
+    color: #8b98a5;
+    font-size: 11px;
+    min-width: 0;
+  }
+  .run-track li b {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-bottom: 6px;
+    background: #3a4554;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.04);
+  }
+  .run-track li span { display: block; color: #d5e4ef; font-weight: 600; font-size: 12px; }
+  .run-track li small { display: block; color: #8b98a5; font-size: 10px; line-height: 1.3; margin-top: 2px; }
+  .run-track li.active { color: #f0c14b; }
+  .run-track li.active b {
+    background: #f0c14b;
+    animation: stage-pulse 0.9s ease-in-out infinite;
+  }
+  .run-track li.done { color: #7dcea0; }
+  .run-track li.done b { background: #1f6b45; }
+  @keyframes stage-pulse {
+    50% { box-shadow: 0 0 0 6px rgba(240, 193, 75, 0.28); }
+  }
+  .chart-stack.reveal .chart-block { animation: rise-in 0.45s ease both; }
+  .chart-stack.reveal .chart-block:nth-child(2) { animation-delay: 0.07s; }
+  .chart-stack.reveal .chart-block:nth-child(3) { animation-delay: 0.14s; }
+  .chart-stack.reveal .chart-block:nth-child(4) { animation-delay: 0.21s; }
+  .chart-stack.reveal .chart-block:nth-child(5) { animation-delay: 0.28s; }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .ask { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .ask h2 { margin-bottom: 4px; }
+  .ask textarea { width: 100%; min-height: 56px; border-radius: 12px; border: 1px solid var(--line); padding: 8px; font: inherit; resize: vertical; background: #0b1220; color: var(--ink); }
+  #ask-send { margin-top: 8px; }
+  .step { border-bottom: 1px solid var(--line); padding: 8px 0 10px; }
+  .step[hidden] { display: block !important; opacity: 0.55; }
+  .step.current { opacity: 1; }
+  .step h2 { margin: 0 0 4px; font-size: 16px; }
+  .step .lead { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+  .step-nav { display: none; }
+  .engine-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  .engine-pick button { text-align: left; border-radius: 12px; padding: 8px 10px; }
+  .engine-pick button small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .engine-pick button.active { background: #0b1220; color: var(--ink); border-color: var(--accent); }
+  .engine-pick button.active small { color: #d5e4ef; }
+  .step-nav button { min-width: 96px; }
+  #binding-line { margin: 0 0 12px; padding: 12px; border-radius: 12px; background: #1d2430; color: #f4efe6; font-family: ui-monospace, monospace; font-size: 13px; }
+  .dock #member-list { grid-template-columns: 1fr; }
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feature-grid figure { margin: 0; }
+  .feature-grid figcaption { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .feature-grid canvas { height: 108px; background: #fffaf3; }
+  .feature-grid figure:last-child { grid-column: 1 / -1; }
+  #result-stats { grid-template-columns: repeat(4, 1fr); margin: 8px 0 10px; }
+  .result-kicker { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+  .result-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+  .explain { background: #121a2a; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+  .explain h3 { margin: 0 0 4px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .explain dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 0; }
+  .explain dt { color: var(--muted); }
+  .explain dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; background: #1f6b45; color: white; border-radius: 99px; padding: 2px 8px; }
+  .badge.warn { background: #8a5a12; }
+  .canyon-mini { width: 100%; height: 96px; background: linear-gradient(#d7e6ef, #f7f1e6 62%); border-radius: 12px; margin-top: 8px; }
+  .chart-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+  .chart-block { margin: 0; }
+  .chart-block header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .chart-block figcaption { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: var(--muted); }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .chart-legend i { width: 14px; height: 3px; border-radius: 2px; background: currentColor; }
+  .dock canvas.plot { height: 188px !important; background: #161d27; border: 1px solid #2a3544; }
+  .temp-legend { display: flex; align-items: center; gap: 8px; margin: 0; color: #d5e4ef; font-size: 12px; }
+  .temp-legend[hidden] { display: none; }
+  .temp-legend i { width: 120px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #1e6fd4, #7dcea0, #f0c14b, #d6452b); }
+  dialog#advanced { width: min(1120px, 94vw); height: min(88vh, 920px); overflow: auto; border: 0; border-radius: 18px; background: var(--bg); color: var(--ink); padding: 8px 8px 20px; }
+  dialog#advanced::backdrop { background: rgba(4, 10, 18, 0.66); }
+  .dialog-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; position: sticky; top: 0; background: var(--bg); }
+  .dock { background: var(--panel); color: var(--ink); border-radius: 22px; padding: 16px; border: 1px solid var(--line); }
+  .dock h2 { margin: 0 0 8px; font: 600 22px/1.2 var(--serif); }
+  .ll { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dock label { color: var(--muted); }
+  #place-hits { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; }
+  #place-hits button { text-align: left; border-radius: 10px; }
+  .place-name { margin: 4px 0 8px; font-weight: 700; }
+  .scale-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .scale-pick button { border-radius: 14px; text-align: left; padding: 8px 10px; }
+  .scale-pick button strong, .scale-pick button small { display: block; }
+  .scale-pick button small { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .scale-pick button.active { background: #0b1220; color: var(--ink); border-color: var(--accent); }
+  .scale-pick button.active small { color: #d5e6dc; }
+  .dock .primary { width: 100%; margin-top: 8px; min-height: 44px; background: var(--accent); border-color: var(--accent); color: #1a1208; border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+  #run-clear { width: 100%; margin-top: 6px; border-radius: 12px; }
+  .result-wrap { margin: 14px 20px 0; }
+  .result-wrap h2 { margin: 0 0 8px; font: 600 22px/1.2 Georgia, serif; }
+  #member-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .member { background: #121a2a; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .member b, .member span { display: block; }
+  .member span { color: var(--muted); font-size: 12px; }
+  details.advanced { margin: 16px 20px 20px; }
+  details.advanced > summary { cursor: pointer; font-weight: 700; padding: 8px 2px; }
+  .tag { font-family: ui-monospace, monospace; color: var(--accent); }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 14px 20px 0; }
+  .workbench { display: grid; grid-template-columns: 1.45fr 0.8fr; gap: 16px; padding: 16px 20px 0; }
+  .workbench h3 { margin: 10px 0 4px; font-size: 13px; }
+  .workbench label em { color: var(--accent); font-style: normal; font-size: 11px; }
+  #param-card label { grid-template-columns: 1fr 90px; }
+  #param-card input { width: 90px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; }
+  .details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .details canvas, #force-overview { width: 100%; height: 120px; background: white; border-radius: 12px; border: 1px solid var(--line); }
+  #force-overview { height: 150px; cursor: crosshair; }
+  .binding { grid-column: 1 / -1; margin: 0; padding: 10px 12px; background: #1d2430; color: #f4efe6; border-radius: 12px; font-family: ui-monospace, monospace; font-size: 13px; }
+  .mode {
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+  }
+  .mode strong { display: block; margin-bottom: 4px; }
+  .mode span { color: var(--muted); font-size: 12px; }
+  .mode.active { border-color: var(--ink); box-shadow: var(--shadow); }
+  main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; padding: 16px 20px 28px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  form, .stage, .pad { padding: 14px; }
+  fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+  legend { font-weight: 700; margin-bottom: 8px; }
+  label { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 6px 0; color: var(--muted); font-size: 13px; }
+  label.stack { display: block; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .value { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+  select, button, input[type="text"], input[type="file"] { font: inherit; }
+  select, input[type="text"], input[type="number"], input[type="date"], input[type="password"] {
+    width: 100%; padding: 10px 10px; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); background: #0b1220; color: var(--ink);
+  }
+  .presets, .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    border: 1px solid var(--line);
+    background: #121a2a;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 10px 14px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  button.primary { background: var(--ink); color: white; border-color: var(--ink); }
+  button.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  .canyon-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; }
+  svg { width: 100%; height: auto; background: linear-gradient(#d7e6ef, #f7f1e6 62%); border-radius: 12px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: #121a2a; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  canvas:not(#globe) { width: 100%; height: 210px; background: white; border-radius: 12px; border: 1px solid var(--line); }
+  .hour { display: flex; gap: 12px; align-items: center; }
+  .hour input { flex: 1; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  pre {
+    margin: 0; padding: 12px; background: #1d2430; color: #f4efe6; border-radius: 12px;
+    overflow: auto; min-height: 120px; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .note, .help { color: var(--muted); font-size: 12px; }
+  .hidden { display: none; }
+  .field-error { color: var(--danger); font-size: 13px; margin: 6px 0 0; }
+  #key-dialog {
+    width: min(480px, 94vw);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 20px;
+  }
+  #key-dialog::backdrop { background: rgba(4, 10, 18, 0.72); }
+  #key-dialog h2 { margin: 0 0 8px; font: 600 20px/1.2 var(--serif); }
+  #key-dialog input, #key-dialog select {
+    background: #0b1220;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .key-needed { border-color: var(--accent) !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    body.running .globe-col, body.running .flow-status i, .run-track li.active b { animation: none !important; }
+  }
+  @media (max-width: 1100px) {
+    .modes, .workbench, main, .canyon-wrap, .cards, .details, .stage, #member-list, .engine-pick, .result-cards, #result-stats, .run-track { grid-template-columns: 1fr; }
+    .globe-col, #globe { width: auto; min-width: 0; }
+    body.app { height: auto; overflow: auto; }
+  }
+</style>
+</head>
+<body class="app">
+<header class="topbar">
+  <div>
+    <h1>Urban land-surface studio</h1>
+    <p>CLMU canyon + JULES urban  ·  <span class="tag" id="version">ctsm5.4.069</span></p>
+  </div>
+  <button id="open-advanced" type="button">Site tools</button>
+</header>
+<nav class="rail" id="rail"></nav>
+<div class="flow-status" id="flow-status"><i id="flow-bar"></i></div>
+<div class="stage">
+  <div class="globe-col">
+    <canvas id="globe" width="360" height="360"></canvas>
+    <p class="globe-caption" id="globe-caption">Drag to turn. Click to choose a place.</p>
+    <p class="temp-legend" id="temp-legend" hidden><span>Canyon</span><i></i><span>0°C</span><span>40°C</span></p>
+  </div>
+  <form class="dock panel" id="globe-form">
+    <section class="ask" id="ask">
+      <h2>Ask</h2>
+      <p class="lead">Describe the location, time period, and scale in one sentence. The model will fill in the steps below.</p>
+      <textarea id="ask-text" placeholder="Run a clear-sky city-scale simulation for Beijing during the first week of July 2024"></textarea>
+      <button id="ask-send" class="primary" type="button">Recognize</button>
+      <p class="help" id="ask-reply"></p>
+      <p class="help" id="ask-intent"></p>
+    </section>
+    <section class="step" data-step="0">
+      <h2>Where?</h2>
+      <p class="lead">Click the globe, or search for a country or city.</p>
+      <label class="stack">Country or city
+        <input id="place-query" type="text" placeholder="China, London, São Paulo" autocomplete="off">
+      </label>
+      <div id="place-hits"></div>
+      <div class="ll">
+        <label class="stack">Latitude <input id="lat" type="number" step="0.01" min="-90" max="90" value="39.90"></label>
+        <label class="stack">Longitude <input id="lon" type="number" step="0.01" min="-180" max="180" value="116.41"></label>
+      </div>
+      <p class="place-name" id="place-name">Beijing, China</p>
+    </section>
+    <section class="step" data-step="1" hidden>
+      <h2>When?</h2>
+      <p class="lead">The last day is included. A run stays within 31 days.</p>
+      <div class="presets" id="date-chips">
+        <button type="button" data-days="1">1 day</button>
+        <button type="button" data-days="7" class="active">7 days</button>
+        <button type="button" data-days="14">14 days</button>
+      </div>
+      <div class="ll">
+        <label class="stack">Start <input id="start-date" type="date" value="2024-07-01"></label>
+        <label class="stack">End <input id="end-date" type="date" value="2024-07-07"></label>
+      </div>
+    </section>
+    <section class="step" data-step="2" hidden>
+      <h2>Which scale?</h2>
+      <p class="lead">CLMU always uses U-Surf 1 km morphology at the selected coordinates. Point, district, and city are one urban cell. Country samples several cities, each with its own U-Surf cell and weather.</p>
+      <div class="scale-pick" id="scale-pick"></div>
+    </section>
+    <section class="step" data-step="3" hidden>
+      <h2>Engine and run</h2>
+      <p class="lead">CLMU is the Python canyon column (CTSM 2.16 radiation). Surface is always U-Surf 1 km, cached under <code>library/surface/usurf</code>. Forcing is stored under <code>library/forcing/&lt;source&gt;</code> by latitude, longitude and dates. Copernicus CDS and Open-Meteo customer URLs need an API key. JULES still uses the Kings College ERA5 NetCDF.</p>
+      <div class="scale-pick" id="forcing-pick" aria-label="Forcing source"></div>
+      <p class="help" id="forcing-hint"></p>
+      <p class="row"><button type="button" id="open-key">Save API key</button></p>
+      <div class="engine-pick" id="engine-pick">
+        <button type="button" data-engine="clmu" class="active"><strong>CLMU column</strong><small>Instant canyon diagnostic</small></button>
+        <button type="button" data-engine="urban_heat"><strong>JULES + heat</strong><small>MORUSES urban tiles</small></button>
+        <button type="button" data-engine="urban_fabric"><strong>JULES fabric</strong><small>No anthropogenic heat</small></button>
+        <button type="button" data-engine="urban_simple"><strong>JULES simple</strong><small>Fixed canyon, no MORUSES</small></button>
+      </div>
+      <p id="binding-line"></p>
+      <button id="run-archive" class="primary" type="button">Download Open-Meteo ERA5 and run</button>
+      <button id="run-clear" type="button">Run with clear-sky forcing</button>
+      <p class="help" id="run-status"></p>
+      <ol class="run-track" id="run-track" hidden>
+        <li data-stage="weather"><b></b><span>Weather</span><small id="stage-weather">Open-Meteo ERA5</small></li>
+        <li data-stage="surface"><b></b><span>Surface</span><small id="stage-surface">U-Surf 1 km</small></li>
+        <li data-stage="column"><b></b><span>Column</span><small id="stage-column">CLMU canyon</small></li>
+        <li data-stage="charts"><b></b><span>Charts</span><small id="stage-charts">Hourly traces</small></li>
+      </ol>
+    </section>
+    <section class="step" data-step="4" id="result-strip" hidden>
+      <h2 id="result-title">Result</h2>
+      <p class="result-kicker" id="result-kicker"></p>
+      <div class="stats" id="result-stats"></div>
+      <div class="result-cards">
+        <article class="explain" id="forcing-card"></article>
+        <article class="explain" id="surface-card"></article>
+      </div>
+      <div class="chart-stack">
+        <figure class="chart-block">
+          <header>
+            <figcaption>Temperature</figcaption>
+            <div class="chart-legend" id="legend-temp"></div>
+          </header>
+          <canvas class="plot" id="chart-temp" width="800" height="220"></canvas>
+        </figure>
+        <figure class="chart-block">
+          <header>
+            <figcaption>Canyon urban heat island</figcaption>
+            <div class="chart-legend" id="legend-uhi"></div>
+          </header>
+          <canvas class="plot" id="chart-uhi" width="800" height="180"></canvas>
+        </figure>
+        <figure class="chart-block">
+          <header>
+            <figcaption>Sensible heat flux</figcaption>
+            <div class="chart-legend" id="legend-qh"></div>
+          </header>
+          <canvas class="plot" id="chart-qh" width="800" height="180"></canvas>
+        </figure>
+        <figure class="chart-block">
+          <header>
+            <figcaption>Shortwave forcing</figcaption>
+            <div class="chart-legend" id="legend-sw"></div>
+          </header>
+          <canvas class="plot" id="chart-sw" width="800" height="180"></canvas>
+        </figure>
+        <figure class="chart-block">
+          <header>
+            <figcaption>Humidity, wind, rain</figcaption>
+            <div class="chart-legend" id="legend-met"></div>
+          </header>
+          <canvas class="plot" id="chart-met" width="800" height="180"></canvas>
+        </figure>
+      </div>
+      <div id="member-list"></div>
+      <p class="note" id="result-note"></p>
+    </section>
+    <div class="step-nav">
+      <button id="step-back" type="button" hidden>Back</button>
+      <button id="step-next" class="primary" type="button">Next</button>
+    </div>
+  </form>
+</div>
+<dialog id="key-dialog" aria-labelledby="key-title">
+  <h2 id="key-title">API key for forcing</h2>
+  <p class="lead" id="key-hint">Some archives refuse a download until a key is stored on this server.</p>
+  <label class="stack">Source
+    <select id="key-source"></select>
+  </label>
+  <label class="stack">API key
+    <input id="key-value" type="password" autocomplete="off" spellcheck="false">
+  </label>
+  <p class="help">The key is written to <code>library/secrets.json</code> (mode 600) and is never returned to the browser.</p>
+  <p class="field-error" id="key-status" role="status"></p>
+  <div class="row">
+    <button type="button" class="primary" id="key-save">Save key</button>
+    <button type="button" id="key-cancel">Cancel</button>
+  </div>
+</dialog>
+<dialog id="advanced">
+<div class="dialog-bar"><strong>Site tools</strong><button id="close-advanced" type="button">Close</button></div>
+<div class="modes" id="modes"></div>
+<section class="workbench">
+  <div class="panel pad">
+    <div class="card-head"><strong>Meteorological forcing</strong><span class="help" id="schema"></span></div>
+    <canvas id="force-overview" width="980" height="150"></canvas>
+    <p class="help" id="brush-label"></p>
+    <div class="details">
+      <canvas id="detail-tair" width="460" height="120"></canvas>
+      <canvas id="detail-sw" width="460" height="120"></canvas>
+      <canvas id="detail-precip" width="460" height="120"></canvas>
+      <canvas id="detail-wind" width="460" height="120"></canvas>
+    </div>
+  </div>
+  <div class="panel pad">
+    <div class="card-head">
+      <strong>Surface parameters</strong>
+      <select id="surface-set"></select>
+    </div>
+    <div id="param-card"></div>
+    <div class="row">
+      <input id="set-id" type="text" placeholder="New version id">
+      <button id="save-set" type="button">Save version</button>
+    </div>
+  </div>
+  <p class="binding" id="binding"></p>
+</section>
+<main>
+  <section class="panel">
+    <form id="controls">
+      <fieldset>
+        <legend>Dataset</legend>
+        <label class="stack">Saved datasets
+          <select id="dataset"></select>
+        </label>
+        <label class="stack">Upload
+          <input id="file" type="file" accept=".csv,.nc,.nc4">
+        </label>
+        <div class="row">
+          <input id="dataset-id" type="text" placeholder="Optional id, e.g. berlin-july">
+          <button id="upload" type="button">Upload</button>
+        </div>
+        <p class="help" id="dataset-help">CLMU reads hourly CSV with columns tair_c and sw_down. Optional: hour, lw_down, wind, rh.</p>
+      </fieldset>
+      <div id="clmu-controls">
+        <fieldset>
+          <legend>Morphology</legend>
+          <div class="presets" id="presets"></div>
+          <label>Height / width <b class="value" data-for="canyon_hwr"></b><input name="canyon_hwr" type="range" min="0.1" max="6" step="0.1"></label>
+          <label>Roof fraction <b class="value" data-for="wtlunit_roof"></b><input name="wtlunit_roof" type="range" min="0.1" max="0.85" step="0.01"></label>
+          <label>Pervious road fraction <b class="value" data-for="wtroad_perv"></b><input name="wtroad_perv" type="range" min="0" max="0.8" step="0.01"></label>
+          <label>Roof height m <b class="value" data-for="ht_roof"></b><input name="ht_roof" type="range" min="4" max="80" step="1"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Albedo</legend>
+          <label>Roof <b class="value" data-for="alb_roof"></b><input name="alb_roof" type="range" min="0.05" max="0.7" step="0.01"></label>
+          <label>Wall <b class="value" data-for="alb_wall"></b><input name="alb_wall" type="range" min="0.05" max="0.7" step="0.01"></label>
+          <label>Impervious road <b class="value" data-for="alb_improad"></b><input name="alb_improad" type="range" min="0.04" max="0.5" step="0.01"></label>
+          <label>Pervious road <b class="value" data-for="alb_perroad"></b><input name="alb_perroad" type="range" min="0.05" max="0.5" step="0.01"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Weather</legend>
+          <label>Latitude <b class="value" data-for="lat"></b><input name="lat" type="range" min="0" max="60" step="0.1"></label>
+          <label>Day of year <b class="value" data-for="doy"></b><input name="doy" type="range" min="1" max="365" step="1"></label>
+          <label>Daily mean temperature °C <b class="value" data-for="t_mean_c"></b><input name="t_mean_c" type="range" min="-5" max="40" step="0.5"></label>
+          <label>Temperature amplitude °C <b class="value" data-for="t_amp_c"></b><input name="t_amp_c" type="range" min="0" max="12" step="0.5"></label>
+          <label>Wind m/s <b class="value" data-for="wind"></b><input name="wind" type="range" min="0.5" max="10" step="0.1"></label>
+          <label>Relative humidity <b class="value" data-for="rh"></b><input name="rh" type="range" min="0.15" max="0.95" step="0.01"></label>
+          <label>Pervious evaporation factor <b class="value" data-for="beta_perv"></b><input name="beta_perv" type="range" min="0" max="1" step="0.01"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Building, ctsm5.4.069</legend>
+          <label>urban_hac
+            <select name="urban_hac">
+              <option>OFF</option>
+              <option>ON</option>
+              <option>ON_WASTEHEAT</option>
+            </select>
+          </label>
+          <label class="check"><input name="urban_explicit_ac" type="checkbox"> urban_explicit_ac</label>
+          <label>AC adoption <b class="value" data-for="ac_adoption"></b><input name="ac_adoption" type="range" min="0" max="1" step="0.01"></label>
+          <label>building_temp_method
+            <select name="building_temp_method">
+              <option value="1">1 prognostic indoor temperature</option>
+              <option value="0">0 CLM4.5 limit</option>
+            </select>
+          </label>
+          <label>building_humidity_mode
+            <select name="building_humidity_mode">
+              <option value="0">0 no indoor humidity</option>
+              <option value="1">1 humidity exchange, no dehumidification</option>
+              <option value="2">2 dehumidification and condensate</option>
+            </select>
+          </label>
+          <label>Heating setpoint °C <b class="value" data-for="t_building_min_c"></b><input name="t_building_min_c" type="range" min="14" max="24" step="0.5"></label>
+          <label>Cooling setpoint °C <b class="value" data-for="t_building_max_c"></b><input name="t_building_max_c" type="range" min="20" max="32" step="0.5"></label>
+          <label>Indoor RH cap <b class="value" data-for="rh_building_max"></b><input name="rh_building_max" type="range" min="0.4" max="0.8" step="0.01"></label>
+        </fieldset>
+      </div>
+      <div id="jules-controls" class="hidden">
+        <fieldset>
+          <legend>JULES window</legend>
+          <label class="stack">Run start
+            <input id="run-start" type="text" value="2012-04-01 00:00:00">
+          </label>
+          <label class="stack">Length
+            <select id="window">
+              <option value="1d">1 day</option>
+              <option value="7d">7 days</option>
+              <option value="30d">30 days</option>
+            </select>
+          </label>
+          <label class="stack">Run id
+            <input id="run-id" type="text" placeholder="Leave blank to generate one">
+          </label>
+          <button class="primary" id="run-jules" type="button">Run JULES</button>
+          <p class="help" id="forcing-help"></p>
+        </fieldset>
+      </div>
+    </form>
+  </section>
+  <section class="stage" style="display:grid; gap:12px; padding:0">
+    <div id="view-clmu" class="panel pad">
+      <div class="hour">
+        <strong id="hour-label">15:00</strong>
+        <input id="hour" type="range" min="0" max="23" step="1" value="15">
+      </div>
+      <div class="canyon-wrap">
+        <svg id="canyon" viewBox="0 0 640 340" role="img" aria-label="Urban canyon cross-section"></svg>
+        <div class="stats" id="stats"></div>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+    <div id="view-clmu-charts" class="panel pad">
+      <canvas id="temp-chart" width="900" height="210"></canvas>
+    </div>
+    <div id="view-clmu-flux" class="panel pad">
+      <canvas id="flux-chart" width="900" height="210"></canvas>
+    </div>
+    <div id="view-clmu-files" class="cards">
+      <div>
+        <div class="card-head"><strong>user_nl_clm</strong><button id="copy-nl" type="button">Copy</button></div>
+        <pre id="namelist"></pre>
+      </div>
+      <div>
+        <div class="card-head"><strong>Surface data</strong><button id="copy-sf" type="button">Copy</button></div>
+        <pre id="surface"></pre>
+      </div>
+    </div>
+    <div id="view-jules" class="panel pad hidden">
+      <div class="card-head"><strong id="jules-status">No JULES run yet</strong></div>
+      <canvas id="jules-chart" width="900" height="210"></canvas>
+      <pre id="jules-log"></pre>
+    </div>
+  </section>
+</main>
+</dialog>
+<script src="/assets/globe.js"></script>
+<script src="/assets/workbench.js"></script>
+<script>
+var form = document.querySelector("#controls");
+const hourInput = document.querySelector("#hour");
+var meta = null;
+let result = null;
+var mode = "clmu";
+let timer = 0;
+let pollTimer = 0;
+
+const fields = [
+  "canyon_hwr","wtlunit_roof","wtroad_perv","ht_roof","alb_roof","alb_wall","alb_improad","alb_perroad",
+  "lat","doy","t_mean_c","t_amp_c","wind","rh","beta_perv","ac_adoption","t_building_min_c","t_building_max_c","rh_building_max"
+];
+
+function readParams() {
+  const data = new FormData(form);
+  const params = {};
+  for (const [key, value] of data.entries()) params[key] = value;
+  params.urban_explicit_ac = form.urban_explicit_ac.checked;
+  for (const name of fields) params[name] = Number(params[name]);
+  params.building_temp_method = Number(params.building_temp_method);
+  params.building_humidity_mode = Number(params.building_humidity_mode);
+  const dataset = document.querySelector("#dataset").value;
+  const selected = (meta.datasets || []).find(item => item.id === dataset);
+  if (selected && selected.kind === "csv") params.dataset_id = selected.id;
+  return params;
+}
+
+function paintValues() {
+  for (const name of fields) {
+    const el = form.elements[name];
+    const out = document.querySelector(`[data-for="${name}"]`);
+    if (el && out) out.textContent = Number(el.value).toFixed(name === "doy" || name === "ht_roof" ? 0 : 2);
+  }
+}
+
+function fillDatasets(selected) {
+  const box = document.querySelector("#dataset");
+  const current = selected || box.value || "kcl-era5";
+  box.innerHTML = "";
+  if (mode === "clmu") {
+    const synthetic = document.createElement("option");
+    synthetic.value = "";
+    synthetic.textContent = "Synthetic clear-sky day";
+    box.appendChild(synthetic);
+  }
+  for (const item of meta.datasets) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.label + (item.builtin ? " (built in)" : "");
+    box.appendChild(option);
+  }
+  if ([...box.options].some(option => option.value === current)) box.value = current;
+}
+
+function setMode(id) {
+  mode = id;
+  for (const button of document.querySelectorAll(".mode")) {
+    button.classList.toggle("active", button.dataset.id === id);
+  }
+  const jules = id !== "clmu";
+  document.querySelector("#clmu-controls").classList.toggle("hidden", jules);
+  document.querySelector("#jules-controls").classList.toggle("hidden", !jules);
+  for (const panel of ["view-clmu", "view-clmu-charts", "view-clmu-flux", "view-clmu-files"]) {
+    document.querySelector("#" + panel).classList.toggle("hidden", jules);
+  }
+  document.querySelector("#view-jules").classList.toggle("hidden", !jules);
+  document.querySelector("#dataset-help").textContent = jules
+    ? "JULES reads a NetCDF point forcing file with SwDown, LwDown, Tair, Qair, Pstar, Precip and Wind."
+    : "CLMU reads hourly CSV with columns tair_c and sw_down. Optional: hour, lw_down, wind, rh.";
+  fillDatasets();
+  if (jules) inspectForcing();
+  else schedule();
+  if (window.refreshWorkbench) refreshWorkbench();
+}
+
+function applyPreset(key) {
+  const preset = meta.presets[key];
+  for (const [name, value] of Object.entries(preset)) {
+    if (name === "label") continue;
+    if (form.elements[name]) form.elements[name].value = value;
+  }
+  for (const button of document.querySelectorAll("#presets button")) {
+    button.classList.toggle("active", button.dataset.key === key);
+  }
+  schedule();
+}
+
+function colorFor(temp) {
+  const t = Math.max(10, Math.min(50, temp));
+  const x = (t - 10) / 40;
+  return `rgb(${Math.round(70 + 170 * x)},${Math.round(120 - 70 * x)},${Math.round(170 - 140 * x)})`;
+}
+
+function drawCanyon(row) {
+  const p = result.params;
+  const hwr = p.canyon_hwr;
+  const roadW = 220;
+  const wallH = Math.max(50, Math.min(210, roadW * hwr * 0.55));
+  const roofW = 150;
+  const ground = 280;
+  const left = 80;
+  const right = left + roofW + roadW;
+  const sky = ground - wallH;
+  const perv = roadW * p.wtroad_perv;
+  document.querySelector("#canyon").innerHTML = `
+    <text x="20" y="28" font-size="14" fill="#1d2430">H/W ${hwr.toFixed(2)} · roof height ${p.ht_roof.toFixed(0)} m</text>
+    <rect x="${left}" y="${sky}" width="${roofW}" height="${wallH}" fill="${colorFor(row.t_sunwall_c)}" stroke="#1d2430"/>
+    <rect x="${left}" y="${sky - 18}" width="${roofW}" height="18" fill="${colorFor(row.t_roof_c)}" stroke="#1d2430"/>
+    <rect x="${right}" y="${sky}" width="${roofW}" height="${wallH}" fill="${colorFor(row.t_shdwall_c)}" stroke="#1d2430"/>
+    <rect x="${right}" y="${sky - 18}" width="${roofW}" height="18" fill="${colorFor(row.t_roof_c)}" stroke="#1d2430"/>
+    <rect x="${left + roofW}" y="${ground - 16}" width="${roadW - perv}" height="16" fill="${colorFor(row.t_improad_c)}" stroke="#1d2430"/>
+    <rect x="${left + roofW + roadW - perv}" y="${ground - 16}" width="${perv}" height="16" fill="${colorFor(row.t_perroad_c)}" stroke="#1d2430"/>
+    <text x="${left + 18}" y="${sky + 28}" font-size="13">Sunlit wall ${row.t_sunwall_c.toFixed(1)}°C</text>
+    <text x="${right + 18}" y="${sky + 28}" font-size="13">Shaded wall ${row.t_shdwall_c.toFixed(1)}°C</text>
+    <text x="${left + roofW + 12}" y="${ground - 28}" font-size="13">Road ${row.t_improad_c.toFixed(1)}°C</text>
+    <text x="${left + 18}" y="${sky - 26}" font-size="13">Roof ${row.t_roof_c.toFixed(1)}°C</text>
+    <text x="430" y="56" font-size="14">Canyon air ${row.t_canyon_c.toFixed(1)}°C</text>
+    <text x="430" y="76" font-size="14">Indoor ${row.t_building_c.toFixed(1)}°C</text>`;
+}
+
+function chart(canvas, series, rowHour, count) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const vals = series.flatMap(item => item.values.filter(value => value !== null && value !== undefined));
+  if (!vals.length) return;
+  let lo = Math.min(...vals);
+  let hi = Math.max(...vals);
+  if (hi - lo < 1) hi = lo + 1;
+  const n = Math.max(1, count - 1);
+  const left = 48, right = 12, top = 16, bottom = 28;
+  const x = i => left + (w - left - right) * (i / n);
+  const y = v => top + (h - top - bottom) * (1 - (v - lo) / (hi - lo));
+  ctx.strokeStyle = "#eadfce";
+  for (let i = 0; i < 4; i++) {
+    const gy = top + (h - top - bottom) * i / 3;
+    ctx.beginPath(); ctx.moveTo(left, gy); ctx.lineTo(w - right, gy); ctx.stroke();
+    ctx.fillStyle = "#6c6458";
+    ctx.font = "12px sans-serif";
+    ctx.fillText((hi - (hi - lo) * i / 3).toFixed(0), 6, gy + 4);
+  }
+  for (const item of series) {
+    ctx.beginPath();
+    let started = false;
+    item.values.forEach((v, i) => {
+      if (v === null || v === undefined) { started = false; return; }
+      if (!started) { ctx.moveTo(x(i), y(v)); started = true; }
+      else ctx.lineTo(x(i), y(v));
+    });
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  if (rowHour !== null && rowHour <= n) {
+    ctx.strokeStyle = "#b8431f";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x(rowHour), top);
+    ctx.lineTo(x(rowHour), h - bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  series.forEach((item, index) => {
+    ctx.fillStyle = item.color;
+    ctx.fillRect(left + index * 130, h - 16, 10, 10);
+    ctx.fillStyle = "#1d2430";
+    ctx.fillText(item.name, left + 14 + index * 130, h - 7);
+  });
+}
+
+function render() {
+  if (!result) return;
+  const hour = Math.min(Number(hourInput.value), result.hours.length - 1);
+  hourInput.max = String(result.hours.length - 1);
+  const row = result.hours[hour];
+  document.querySelector("#hour-label").textContent = String(Math.round(row.hour)).padStart(2, "0") + ":00";
+  drawCanyon(row);
+  document.querySelector("#stats").innerHTML = [
+    ["Canyon air", row.t_canyon_c, "°C"],
+    ["Canyon heat island", row.uhi_canyon_c, "°C"],
+    ["Road minus rural", row.uhi_road_c, "°C"],
+    ["Downward shortwave", row.sw_down, "W/m²"],
+    ["Sensible heat", row.qh, "W/m²"],
+    ["Latent heat", row.qe, "W/m²"],
+    ["AC returned to canyon", row.heat_from_ac, "W/m²"],
+    ["Waste heat", row.wasteheat, "W/m²"]
+  ].map(([name, value, unit]) => `<div class="stat"><span>${name}</span><b>${value.toFixed(1)}</b><span>${unit}</span></div>`).join("");
+  chart(document.querySelector("#temp-chart"), [
+    {name: "Air", color: "#4d6d8a", values: result.hours.map(h => h.t_air_c)},
+    {name: "Canyon", color: "#b8431f", values: result.hours.map(h => h.t_canyon_c)},
+    {name: "Roof", color: "#c47b2b", values: result.hours.map(h => h.t_roof_c)},
+    {name: "Road", color: "#1f6f6a", values: result.hours.map(h => h.t_improad_c)},
+    {name: "Indoor", color: "#6b4c7a", values: result.hours.map(h => h.t_building_c)}
+  ], hour, result.hours.length);
+  chart(document.querySelector("#flux-chart"), [
+    {name: "Sensible", color: "#b8431f", values: result.hours.map(h => h.qh)},
+    {name: "Latent", color: "#1f6f6a", values: result.hours.map(h => h.qe)},
+    {name: "AC to canyon", color: "#4d6d8a", values: result.hours.map(h => h.heat_from_ac)},
+    {name: "Waste heat", color: "#c47b2b", values: result.hours.map(h => h.wasteheat)}
+  ], hour, result.hours.length);
+  document.querySelector("#namelist").textContent = result.namelist;
+  document.querySelector("#surface").textContent = result.surface;
+  document.querySelector("#note").textContent = result.note;
+  document.querySelector("#version").textContent = result.version.tag;
+}
+
+async function runClmu() {
+  if (mode !== "clmu") return;
+  paintValues();
+  const response = await fetch("/api/simulate", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(readParams())
+  });
+  const payload = await response.json();
+  if (!response.ok) {
+    document.querySelector("#note").textContent = payload.error || "Simulation failed";
+    return;
+  }
+  result = payload;
+  render();
+}
+
+function schedule() {
+  paintValues();
+  clearTimeout(timer);
+  timer = setTimeout(runClmu, 120);
+}
+
+async function inspectForcing() {
+  const id = document.querySelector("#dataset").value;
+  if (!id) return;
+  const response = await fetch("/api/datasets/inspect?id=" + encodeURIComponent(id));
+  const payload = await response.json();
+  const help = document.querySelector("#forcing-help");
+  if (!response.ok) {
+    help.textContent = payload.error || "Could not read the forcing file";
+    return;
+  }
+  help.textContent = `${payload.n_times} times, ${payload.time_start} to ${payload.time_end}` +
+    (payload.missing_variables && payload.missing_variables.length ? `. Missing ${payload.missing_variables.join(", ")}` : "");
+}
+
+async function upload() {
+  const file = document.querySelector("#file").files[0];
+  if (!file) return;
+  const body = new FormData();
+  body.append("file", file);
+  const datasetId = document.querySelector("#dataset-id").value.trim();
+  if (datasetId) body.append("dataset_id", datasetId);
+  const response = await fetch("/api/datasets", {method: "POST", body});
+  const payload = await response.json();
+  if (!response.ok) {
+    document.querySelector("#dataset-help").textContent = payload.error || "Upload failed";
+    return;
+  }
+  meta.datasets = (await (await fetch("/api/datasets")).json()).datasets;
+  fillDatasets(payload.id);
+  if (mode === "clmu") schedule();
+  else inspectForcing();
+  if (window.refreshWorkbench) refreshWorkbench();
+}
+
+async function runJules() {
+  const button = document.querySelector("#run-jules");
+  button.disabled = true;
+  const span = window.workbenchWindow ? workbenchWindow() : null;
+  const response = await fetch("/api/runs", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      mode,
+      dataset_id: document.querySelector("#dataset").value,
+      window: span ? "brush" : document.querySelector("#window").value,
+      run_start: span ? span.start : document.querySelector("#run-start").value.trim(),
+      run_end: span ? span.end : undefined,
+      run_id: document.querySelector("#run-id").value.trim() || undefined
+    })
+  });
+  const payload = await response.json();
+  button.disabled = false;
+  if (!response.ok) {
+    document.querySelector("#jules-status").textContent = payload.error || "Could not start JULES";
+    return;
+  }
+  poll(payload.run_id);
+}
+
+async function poll(runId) {
+  clearTimeout(pollTimer);
+  const status = await (await fetch("/api/runs/" + encodeURIComponent(runId))).json();
+  document.querySelector("#jules-status").textContent = `${status.run_id} · ${status.mode} · ${status.status}`;
+  if (status.status === "running") {
+    pollTimer = setTimeout(() => poll(runId), 2000);
+    return;
+  }
+  const log = await (await fetch(`/api/runs/${encodeURIComponent(runId)}/log?lines=40`)).json();
+  document.querySelector("#jules-log").textContent = log.log || status.message || "";
+  if (status.status !== "succeeded") return;
+  const charts = await (await fetch(`/api/runs/${encodeURIComponent(runId)}/charts`)).json();
+  const air = (charts.panels || []).find(panel => panel.variable === "t1p5m_gb");
+  if (!air) return;
+  chart(document.querySelector("#jules-chart"), [
+    {name: "1.5 m temperature", color: "#b8431f", values: air.diurnal}
+  ], null, air.diurnal.length);
+  if (window.showRunOverlay) showRunOverlay(air);
+}
+
+async function boot() {
+  meta = await (await fetch("/api/meta")).json();
+  const box = document.querySelector("#modes");
+  for (const item of meta.modes) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mode";
+    button.dataset.id = item.id;
+    button.innerHTML = `<strong>${item.label}</strong><span>${item.summary}</span>`;
+    button.addEventListener("click", () => setMode(item.id));
+    box.appendChild(button);
+  }
+  const presets = document.querySelector("#presets");
+  for (const [key, preset] of Object.entries(meta.presets)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = preset.label;
+    button.dataset.key = key;
+    button.addEventListener("click", () => applyPreset(key));
+    presets.appendChild(button);
+  }
+  for (const [name, value] of Object.entries(meta.defaults)) {
+    const el = form.elements[name];
+    if (!el) continue;
+    if (el.type === "checkbox") el.checked = Boolean(value);
+    else el.value = value;
+  }
+  document.querySelector("#version").textContent = meta.version.tag;
+  document.querySelector('[data-key="HD"]').classList.add("active");
+  form.addEventListener("input", () => { if (mode === "clmu") schedule(); });
+  hourInput.addEventListener("input", render);
+  document.querySelector("#dataset").addEventListener("change", () => {
+  if (mode === "clmu") schedule();
+  else inspectForcing();
+  if (window.refreshWorkbench) refreshWorkbench();
+});
+  document.querySelector("#upload").addEventListener("click", upload);
+  document.querySelector("#run-jules").addEventListener("click", runJules);
+  document.querySelector("#copy-nl").addEventListener("click", () => result && navigator.clipboard.writeText(result.namelist));
+  document.querySelector("#copy-sf").addEventListener("click", () => result && navigator.clipboard.writeText(result.surface));
+  setMode("clmu");
+}
+
+setTimeout(boot, 0);
+</script>
+</body>
+</html>

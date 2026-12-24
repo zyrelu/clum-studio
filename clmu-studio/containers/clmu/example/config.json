@@ -1,0 +1,10 @@
+{
+  "preset": "HD",
+  "lat": 39.9,
+  "canyon_hwr": 0.505,
+  "ht_roof": 17.23,
+  "wtlunit_roof": 0.19,
+  "wtroad_perv": 0.175,
+  "urban_hac": "ON_WASTEHEAT",
+  "urban_explicit_ac": true
+}

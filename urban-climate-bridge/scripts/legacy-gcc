@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "$B/.clmu-native/bin/x86_64-conda-linux-gnu-gcc" -Wno-error=implicit-int -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types "$@"

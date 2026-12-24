@@ -1,0 +1,48 @@
+# Environments and caches
+.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+*.egg-info/
+
+# Secrets and local libraries
+clmu-studio/library/secrets.json
+clmu-studio/library/forcing/
+clmu-studio/library/surface/
+clmu-studio/library/index.json
+**/.env
+**/.env.*
+
+# Large / generated
+clmu-studio/.venv/
+clmu-studio/runtime/
+clmu-studio/containers/jules/context/
+clmu-studio/static/*.bak
+clmu-studio/static/*.js.bak
+clmu-studio/static/*.html.bak
+clmu-studio.zip
+__MACOSX/
+output/
+
+# JULES build products (source is upstream MetOffice/jules)
+jules/build/
+jules/.fcm-make/
+jules/extract/
+jules/preprocess/
+jules/fcm-make*.cfg
+jules/fcm-make.log
+jules_app/cases/
+
+# urban-climate-bridge is ~187 GB of runs, GeoTIFFs, conda envs
+urban-climate-bridge/.aurora/
+urban-climate-bridge/.venv/
+urban-climate-bridge/.clmu-native/
+urban-climate-bridge/results/
+urban-climate-bridge/clmu_runs/
+urban-climate-bridge/forward_tq/
+urban-climate-bridge/external/
+
+# Editor
+.claude/
+.cursor/
+*.swp

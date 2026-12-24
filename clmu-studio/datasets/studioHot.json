@@ -1,0 +1,9 @@
+{
+  "id": "studioHot",
+  "kind": "csv",
+  "label": "studio-hot.csv",
+  "filename": "studio-hot.csv",
+  "path": "/datadisk1/zhangyu/code/clmu-studio/datasets/studioHot.csv",
+  "bytes": 46,
+  "builtin": false
+}

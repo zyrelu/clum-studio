@@ -1,0 +1,41 @@
+{
+  "engine": "jules",
+  "case_layout": {
+    "/case/config.json": "mode, run window, optional surface overlay, forcing path.",
+    "/case/surface.json": "Optional wrr, hwr, hgt, albwl, albrd, emisw, emisr (or CLMU aliases canyon_hwr, ht_roof, wtlunit_roof).",
+    "/case/forcing.nc": "Point NetCDF with SwDown, LwDown, Tair, Qair, Pstar, Precip, Wind.",
+    "/case/namelists/": "Fortran namelists. Copied from the KCL template on first run; afterwards your edits are kept.",
+    "/case/output/": "JULES NetCDF (*.hourly_output.nc) plus dumps.",
+    "/case/status.json": "Run status.",
+    "/case/run.log": "jules.exe stdout/stderr."
+  },
+  "config": {
+    "mode": "urban_heat | urban_fabric | urban_simple",
+    "run_id": "letters, digits, _ or -",
+    "data_start": "YYYY-MM-DD HH:MM:SS of the first forcing record",
+    "data_end": "YYYY-MM-DD HH:MM:SS after the last forcing record JULES should read",
+    "run_start": "YYYY-MM-DD HH:MM:SS",
+    "run_end": "YYYY-MM-DD HH:MM:SS",
+    "forcing": "filename inside /case, default forcing.nc",
+    "reset_namelists": "true to recopy the template and drop previous namelist edits"
+  },
+  "forcing_variables": ["SwDown", "LwDown", "Tair", "Qair", "Pstar", "Precip", "Wind"],
+  "units": {
+    "Tair": "K",
+    "Qair": "kg kg-1",
+    "Wind": "m s-1",
+    "Pstar": "Pa",
+    "SwDown": "W m-2",
+    "LwDown": "W m-2",
+    "Precip": "kg m-2 s-1"
+  },
+  "surface": {
+    "wrr": "Canyon (road) fraction of urban, ~ 1 - roof fraction",
+    "hwr": "Canyon height / width",
+    "hgt": "Building height m",
+    "albwl": "Wall albedo",
+    "albrd": "Road albedo",
+    "emisw": "Wall emissivity",
+    "emisr": "Road emissivity"
+  }
+}
