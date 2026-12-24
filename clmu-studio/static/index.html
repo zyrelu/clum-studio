@@ -114,6 +114,16 @@
   .ask { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .ask h2 { margin-bottom: 4px; }
   .ask textarea { width: 100%; min-height: 56px; border-radius: 12px; border: 1px solid var(--line); padding: 8px; font: inherit; resize: vertical; background: #0b1220; color: var(--ink); }
+  .ask-workflow { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+  .ask-workflow li {
+    font-size: 12px;
+    color: var(--muted);
+    border-left: 2px solid var(--line);
+    padding: 2px 0 2px 8px;
+  }
+  .ask-workflow li.ok { border-color: #2f9e6b; color: #b7dcc8; }
+  .ask-workflow li.err { border-color: var(--danger); color: #e7b4ab; }
+  .ask-workflow b { color: var(--accent); font-weight: 600; margin-right: 6px; }
   #ask-send { margin-top: 8px; }
   .step { border-bottom: 1px solid var(--line); padding: 8px 0 10px; }
   .step[hidden] { display: block !important; opacity: 0.55; }
@@ -167,6 +177,16 @@
   #place-hits button { text-align: left; border-radius: 10px; }
   .place-name { margin: 4px 0 8px; font-weight: 700; }
   .scale-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  #forcing-pick { grid-template-columns: 1fr 1fr 1fr; }
+  .force-group {
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .force-group:first-child { margin-top: 0; }
   .scale-pick button { border-radius: 14px; text-align: left; padding: 8px 10px; }
   .scale-pick button strong, .scale-pick button small { display: block; }
   .scale-pick button small { color: var(--muted); font-size: 12px; font-weight: 400; }
@@ -299,11 +319,12 @@
   <form class="dock panel" id="globe-form">
     <section class="ask" id="ask">
       <h2>Ask</h2>
-      <p class="lead">Describe the location, time period, and scale in one sentence. The model will fill in the steps below.</p>
-      <textarea id="ask-text" placeholder="Run a clear-sky city-scale simulation for Beijing during the first week of July 2024"></textarea>
-      <button id="ask-send" class="primary" type="button">Recognize</button>
+      <p class="lead">Ask plans once, then Python downloads forcing, samples U-Surf, and runs CLMU in 31-day windows. Long periods are chunked automatically.</p>
+      <textarea id="ask-text" placeholder="Download ERA5 for Beijing from 2024 to 2025 and run CLMU"></textarea>
+      <button id="ask-send" class="primary" type="button">Ask crew</button>
       <p class="help" id="ask-reply"></p>
       <p class="help" id="ask-intent"></p>
+      <ol class="ask-workflow" id="ask-workflow" hidden></ol>
     </section>
     <section class="step" data-step="0">
       <h2>Where?</h2>
@@ -338,10 +359,26 @@
     </section>
     <section class="step" data-step="3" hidden>
       <h2>Engine and run</h2>
-      <p class="lead">CLMU is the Python canyon column (CTSM 2.16 radiation). Surface is always U-Surf 1 km, cached under <code>library/surface/usurf</code>. Forcing is stored under <code>library/forcing/&lt;source&gt;</code> by latitude, longitude and dates. Copernicus CDS and Open-Meteo customer URLs need an API key. JULES still uses the Kings College ERA5 NetCDF.</p>
+      <p class="lead">CLMU is the Python canyon column (CTSM 2.16 radiation). Surface is always U-Surf 1 km. Pick a reanalysis, a historical forecast, or a keyed archive. The column loops the first day to warm fabric and building temperatures before the analysis period. JULES still uses the Kings College ERA5 NetCDF.</p>
       <div class="scale-pick" id="forcing-pick" aria-label="Forcing source"></div>
       <p class="help" id="forcing-hint"></p>
       <p class="row"><button type="button" id="open-key">Save API key</button></p>
+      <label class="stack">CLMU spin-up
+        <span class="help">Short spin-up loops the analysis weather. From 1 year up, the server downloads the previous 365 days and loops that year. Charts keep only the analysis period. 10 y is tens of seconds.</span>
+      </label>
+      <div class="presets" id="spinup-chips">
+        <button type="button" data-days="0">0</button>
+        <button type="button" data-days="3" class="active">3 d</button>
+        <button type="button" data-days="7">7 d</button>
+        <button type="button" data-days="30">30 d</button>
+        <button type="button" data-days="365">1 y</button>
+        <button type="button" data-days="1825">5 y</button>
+        <button type="button" data-days="3650">10 y</button>
+        <button type="button" data-days="7300">20 y</button>
+      </div>
+      <label class="stack">Custom years
+        <input id="spinup-years" type="number" min="1" max="30" step="1" placeholder="e.g. 15">
+      </label>
       <div class="engine-pick" id="engine-pick">
         <button type="button" data-engine="clmu" class="active"><strong>CLMU column</strong><small>Instant canyon diagnostic</small></button>
         <button type="button" data-engine="urban_heat"><strong>JULES + heat</strong><small>MORUSES urban tiles</small></button>
@@ -355,6 +392,7 @@
       <ol class="run-track" id="run-track" hidden>
         <li data-stage="weather"><b></b><span>Weather</span><small id="stage-weather">Open-Meteo ERA5</small></li>
         <li data-stage="surface"><b></b><span>Surface</span><small id="stage-surface">U-Surf 1 km</small></li>
+        <li data-stage="spinup"><b></b><span>Spin-up</span><small id="stage-spinup">Loop first day</small></li>
         <li data-stage="column"><b></b><span>Column</span><small id="stage-column">CLMU canyon</small></li>
         <li data-stage="charts"><b></b><span>Charts</span><small id="stage-charts">Hourly traces</small></li>
       </ol>
@@ -414,18 +452,19 @@
   </form>
 </div>
 <dialog id="key-dialog" aria-labelledby="key-title">
-  <h2 id="key-title">API key for forcing</h2>
-  <p class="lead" id="key-hint">Some archives refuse a download until a key is stored on this server.</p>
+  <h2 id="key-title">API key for download</h2>
+  <p class="lead" id="key-hint">This archive needs a key on the server before the hourly files can be fetched.</p>
+  <p class="help"><a id="key-signup" href="https://open-meteo.com/" target="_blank" rel="noopener">Get an API key</a></p>
   <label class="stack">Source
     <select id="key-source"></select>
   </label>
   <label class="stack">API key
-    <input id="key-value" type="password" autocomplete="off" spellcheck="false">
+    <input id="key-value" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key, then Save">
   </label>
-  <p class="help">The key is written to <code>library/secrets.json</code> (mode 600) and is never returned to the browser.</p>
+  <p class="help">Stored in <code>library/secrets.json</code> (mode 600). Never sent back to the browser. After save, the download starts.</p>
   <p class="field-error" id="key-status" role="status"></p>
   <div class="row">
-    <button type="button" class="primary" id="key-save">Save key</button>
+    <button type="button" class="primary" id="key-save">Save key and download</button>
     <button type="button" id="key-cancel">Cancel</button>
   </div>
 </dialog>

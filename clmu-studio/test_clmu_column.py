@@ -7,12 +7,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "jules_app"))
 
-from clmu_column import radiation_closure, simulate, view_factors
+from clmu_column import radiation_closure, simulate, spinup_cycle, view_factors
 from datasets import parse_csv_text
+from datetime import datetime, timedelta
+
 from library import load_forcing, save_forcing
-from scales import run_globe
+from scales import period_windows, run_globe
 from api_keys import KeyRequired, require_key
+from weather import rows_from_visualcrossing
 from usurf import lookup as lookup_usurf
+from intent import english_reply
+from workflow import StudioCrew, execute_plan
 from workbench import forcing_series, present_surface_set
 from jules_app.namelist import apply_urban_surface, prepare_case
 from jules_app.settings import DEFAULT_FORCING
@@ -181,6 +186,32 @@ class GlobeColumnTests(unittest.TestCase):
         self.assertNotAlmostEqual(beijing["ht_roof"], tokyo["ht_roof"], places=1)
         self.assertNotAlmostEqual(beijing["canyon_hwr"], tokyo["canyon_hwr"], places=2)
 
+    def test_spinup_changes_fabric_temperature_but_air_follows_forcing(self):
+        payload = {
+            "scale": "point",
+            "start": "2024-07-01",
+            "end": "2024-07-01",
+            "place": {"name": "Beijing", "lat": 39.90, "lon": 116.41},
+        }
+        cold = run_globe({**payload, "spinup_days": 0})
+        warm = run_globe({**payload, "spinup_days": 3})
+        self.assertEqual(cold["spinup_hours"], 0)
+        self.assertEqual(warm["spinup_hours"], 72)
+        self.assertEqual(cold["members"][0]["hours"][0]["t_air_c"], warm["members"][0]["hours"][0]["t_air_c"])
+        self.assertNotAlmostEqual(
+            cold["members"][0]["hours"][0]["t_roof_c"],
+            warm["members"][0]["hours"][0]["t_roof_c"],
+            places=2,
+        )
+        self.assertIsNotNone(warm["spinup_rmse_c"])
+
+    def test_spinup_cycle_can_cover_decades(self):
+        day = [{"hour": h, "tair_c": 20.0} for h in range(24)]
+        decade = spinup_cycle(day * 365, 3650)
+        self.assertEqual(len(decade), 3650 * 24)
+        self.assertEqual(decade[0]["hour"], 0)
+        self.assertEqual(decade[24]["hour"], 0)
+
     def test_globe_usurf_point_reads_the_city_cell(self):
         out = run_globe({
             "scale": "point",
@@ -205,6 +236,137 @@ class GlobeColumnTests(unittest.TestCase):
     def test_cds_forcing_refuses_without_a_key(self):
         with self.assertRaises(KeyRequired):
             require_key("cds-era5")
+
+    def test_visualcrossing_forcing_refuses_without_a_key(self):
+        with self.assertRaises(KeyRequired):
+            require_key("visualcrossing")
+
+    def test_visualcrossing_parser_builds_hourly_rows(self):
+        rows = rows_from_visualcrossing({
+            "days": [{
+                "datetime": "2024-07-01",
+                "hours": [
+                    {"datetime": "00:00:00", "temp": 24.0, "humidity": 60, "windspeed": 18.0, "solarradiation": 0, "precip": 0},
+                    {"datetime": "12:00:00", "temp": 31.5, "humidity": 40, "windspeed": 10.8, "solarradiation": 700, "precip": 1.2},
+                ],
+            }]
+        })
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["time"], "2024-07-01T00:00")
+        self.assertAlmostEqual(rows[0]["tair_c"], 24.0)
+        self.assertAlmostEqual(rows[0]["rh"], 0.6)
+        self.assertAlmostEqual(rows[0]["wind"], 5.0, places=2)
+        self.assertAlmostEqual(rows[1]["sw_down"], 700.0)
+        self.assertAlmostEqual(rows[1]["precip_mm"], 1.2)
+
+    def test_english_reply_strips_chinese(self):
+        out = english_reply(
+            "ERA5 数据已下载（北京）。",
+            {"action": "run", "place": "Beijing", "start": "2024-07-01", "end": "2024-07-31", "forcing": "open-meteo"},
+        )
+        self.assertNotRegex(out, r"[\u4e00-\u9fff]")
+        self.assertIn("Beijing", out)
+        self.assertEqual(english_reply("Downloaded ERA5 for Beijing."), "Downloaded ERA5 for Beijing.")
+
+    def test_camel_crew_tools_search_and_surface(self):
+        crew = StudioCrew({"text": "Beijing", "start": "2024-07-01", "end": "2024-07-01"})
+        hit = crew.search_place("Beijing")
+        self.assertTrue(hit["ok"])
+        self.assertAlmostEqual(hit["match"]["lat"], 39.90, places=1)
+        surface = crew.lookup_surface(39.90, 116.41, "Beijing")
+        self.assertTrue(surface["ok"])
+        self.assertGreater(surface["ht_roof"], 8.0)
+        packed = crew.pack("Beijing")
+        self.assertEqual(packed["framework"], "camel")
+        self.assertEqual(packed["steps"][0]["agent"], "planner")
+        self.assertEqual(packed["steps"][1]["agent"], "surveyor")
+
+    def test_workflow_falls_back_when_camel_raises(self):
+        from workflow import run_workflow
+        from unittest.mock import patch
+
+        with patch("workflow._camel_plan", side_effect=RuntimeError("no model")):
+            with patch("intent._ask_model", side_effect=RuntimeError("no model")):
+                out = run_workflow({"text": "What is CLMU?"})
+        self.assertEqual(out["framework"], "rules")
+        self.assertEqual(out["action"], "explain")
+
+    def test_rules_keep_multi_year_era5_span(self):
+        from intent import _normalize, _rules
+
+        raw = _rules("download era5 for beijing from 2024 to 2025 and run clmu", {})
+        out = _normalize(raw, "download era5 for beijing from 2024 to 2025 and run clmu", "rules")
+        self.assertEqual(out["action"], "run")
+        self.assertEqual(out["weather"], "archive")
+        self.assertEqual(out["forcing"], "open-meteo")
+        self.assertEqual(out["start"], "2024-01-01")
+        self.assertEqual(out["end"], "2025-12-31")
+        label = (out["place"] or {}).get("label") or (out["place"] or {}).get("name")
+        self.assertIn("Beijing", str(label))
+
+    def test_period_windows_cover_two_years(self):
+        windows = period_windows(datetime(2024, 1, 1), datetime(2025, 12, 31), 31)
+        self.assertGreaterEqual(len(windows), 24)
+        self.assertEqual(windows[0][0], datetime(2024, 1, 1))
+        self.assertEqual(windows[-1][1], datetime(2025, 12, 31))
+        for start, end in windows:
+            self.assertLessEqual((end - start).days + 1, 31)
+
+    def test_globe_chunks_series_longer_than_31_days(self):
+        rows = []
+        day = datetime(2024, 7, 1)
+        end = datetime(2024, 8, 15)
+        while day <= end:
+            for hour in range(24):
+                rows.append({
+                    "time": day.strftime("%Y-%m-%d") + f"T{hour:02d}:00",
+                    "tair_c": 20.0 + hour * 0.1,
+                    "sw_down": 0.0 if hour < 6 or hour > 18 else 400.0,
+                    "rh": 0.4,
+                    "wind": 3.0,
+                    "precip_mm": 0.0,
+                })
+            day += timedelta(days=1)
+        steps = []
+        out = run_globe({
+            "scale": "point",
+            "start": "2024-07-01",
+            "end": "2024-08-15",
+            "weather": "archive",
+            "place": {"name": "Beijing", "lat": 39.9, "lon": 116.41},
+            "series": [{"name": "Beijing", "rows": rows}],
+        }, on_progress=steps.append)
+        self.assertEqual(out["chunks"], 2)
+        self.assertEqual(out["start"], "2024-07-01")
+        self.assertEqual(out["end"], "2024-08-15")
+        self.assertGreaterEqual(len(steps), 2)
+        self.assertGreater(out["members"][0]["checks"]["n_hours"], 24)
+
+    def test_execute_plan_runs_without_calling_the_model(self):
+        steps = []
+        out = execute_plan(
+            {
+                "action": "run",
+                "place": {"name": "Beijing", "label": "Beijing", "lat": 39.90, "lon": 116.41},
+                "start": "2024-07-01",
+                "end": "2024-07-01",
+                "scale": "point",
+                "forcing": "open-meteo",
+                "weather": "clear-sky",
+                "engine": "clmu",
+                "spinup_days": 0,
+                "download": False,
+                "run": True,
+                "framework": "camel",
+                "reply": "Run CLMU for Beijing.",
+            },
+            {"text": "run clmu", "place": {"name": "Beijing", "lat": 39.90, "lon": 116.41}},
+            on_step=steps.append,
+        )
+        self.assertTrue(any(step["tool"] == "run_clmu" for step in steps))
+        self.assertEqual(out["action"], "run")
+        self.assertEqual(out["framework"], "camel")
+        self.assertIn("result", out)
 
     def test_jules_surface_overlay_uses_clmu_aliases(self):
         src = Path("/datadisk1/zhangyu/code/jules/runs/kcl_default/namelists")

@@ -607,29 +607,82 @@ def _public_row(row: dict) -> dict:
     return {k: v for k, v in row.items() if k not in ("state", "view")}
 
 
+_MAX_SPINUP_DAYS = 365 * 30
+
+
+def clamp_spinup_days(value, default: int = 3) -> int:
+    if value is None or value == "":
+        return default
+    try:
+        days = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(0, min(days, _MAX_SPINUP_DAYS))
+
+
+def spinup_cycle(rows: list, days: int) -> list:
+    """Cycle climatology (a day, a period, or a year) until `days` of hours are filled."""
+    days = clamp_spinup_days(days, 0)
+    if days <= 0 or not rows:
+        return []
+    need = days * 24
+    cycle = list(rows)
+    repeats = (need + len(cycle) - 1) // len(cycle)
+    return (cycle * repeats)[:need]
+
+
+def spinup_rmse(prev: list[float], last: list[float]) -> float | None:
+    if not prev or not last or len(prev) != len(last):
+        return None
+    mean = sum((a - b) ** 2 for a, b in zip(prev, last)) / len(last)
+    return round(mean ** 0.5, 3)
+
+
 def simulate(raw: dict) -> dict:
     p = normalize(raw or {})
     forcing = (raw or {}).get("forcing") if isinstance(raw, dict) else None
+    spinup_days = (raw or {}).get("spinup_days") if isinstance(raw, dict) else None
     state = initial_state(p)
     series = []
+    spin_meta = {"spinup_days": 0, "spinup_hours": 0, "spinup_rmse_c": None}
     if forcing:
         rows = list(forcing)
         if not rows:
             raise ValueError("forcing series is empty")
-        sequence = rows + rows if len(rows) <= 48 else rows
-        for index, weather in enumerate(sequence):
+        days = 1 if spinup_days is None else clamp_spinup_days(spinup_days, 1)
+        warmup = spinup_cycle(rows, days)
+        cycle_len = len(rows) if rows else 0
+        prev_cycle: list[float] = []
+        last_cycle: list[float] = []
+        for index, weather in enumerate(warmup):
+            if not isinstance(weather, dict):
+                raise ValueError("each forcing row must be an object")
+            spun = step_hour(state, float(weather.get("hour", index % 24)), p, weather)
+            state = spun["state"]
+            if cycle_len and days >= 2 and len(warmup) - 2 * cycle_len <= index < len(warmup) - cycle_len:
+                prev_cycle.append(spun["t_canyon_c"])
+            if cycle_len and index >= len(warmup) - cycle_len:
+                last_cycle.append(spun["t_canyon_c"])
+        spin_meta = {
+            "spinup_days": int(days or 0),
+            "spinup_hours": len(warmup),
+            "spinup_rmse_c": spinup_rmse(prev_cycle, last_cycle),
+        }
+        for index, weather in enumerate(rows):
             if not isinstance(weather, dict):
                 raise ValueError("each forcing row must be an object")
             spun = step_hour(state, float(weather.get("hour", index % 24)), p, weather)
             state = spun["state"]
             series.append(spun)
-        kept = series[-len(rows):]
+        kept = series
     else:
-        for hour in list(range(24)) + list(range(24)):
+        days = 1 if spinup_days is None else clamp_spinup_days(spinup_days, 1)
+        for hour in list(range(24)) * max(1, min(int(days or 0), 14) + 1):
             spun = step_hour(state, float(hour), p)
             state = spun["state"]
             series.append(spun)
-        kept = series[24:]
+        kept = series[-24:]
+        spin_meta = {"spinup_days": int(days or 0), "spinup_hours": max(0, len(series) - 24), "spinup_rmse_c": None}
     hours = [_public_row(row) for row in kept]
     noon = min(hours, key=lambda item: abs(float(item["hour"]) - 12.0))
     return {
@@ -641,6 +694,9 @@ def simulate(raw: dict) -> dict:
         "surface": surface_card(p),
         "version": version_info(),
         "forcing_rows": len(hours),
+        "spinup_days": spin_meta["spinup_days"],
+        "spinup_hours": spin_meta["spinup_hours"],
+        "spinup_rmse_c": spin_meta["spinup_rmse_c"],
         "note": (
             "Canyon view factors, direct-beam shading and longwave radiosity follow CLMU technical note 2.16. "
             "Air-conditioning waste-heat factors 0.6 and 0.2, and the 100 W m-2 cap, come from ctsm5.4.069 clm_varcon. "

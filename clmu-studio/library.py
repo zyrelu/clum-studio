@@ -27,9 +27,15 @@ INDEX = LIBRARY / "index.json"
 _SOURCE_DIR = {
     "open-meteo": "era5",
     "era5": "era5",
+    "open-meteo-era5-land": "era5-land",
+    "open-meteo-ifs": "ecmwf-ifs",
+    "open-meteo-gfs": "gfs",
+    "open-meteo-icon": "icon",
+    "open-meteo-best": "best-match",
     "open-meteo-key": "openmeteo-key",
     "nasa-power": "nasa-power",
     "cds-era5": "cds-era5",
+    "visualcrossing": "visualcrossing",
 }
 
 

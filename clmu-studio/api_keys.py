@@ -18,34 +18,92 @@ ENV_MAP = {
 SOURCES = [
     {
         "id": "open-meteo",
-        "label": "Open-Meteo ERA5",
+        "label": "ERA5",
+        "group": "reanalysis",
         "needs_key": False,
         "key_name": None,
-        "hint": "Public hourly archive. No key.",
+        "hint": "Open-Meteo ERA5 25 km reanalysis. No key.",
+    },
+    {
+        "id": "open-meteo-era5-land",
+        "label": "ERA5-Land",
+        "group": "reanalysis",
+        "needs_key": False,
+        "key_name": None,
+        "hint": "Open-Meteo ERA5-Land 9 km. Better for urban land surface. No key.",
+        "signup": "https://open-meteo.com/en/docs/historical-weather-api",
+    },
+    {
+        "id": "open-meteo-ifs",
+        "label": "ECMWF IFS",
+        "group": "reanalysis",
+        "needs_key": False,
+        "key_name": None,
+        "hint": "Open-Meteo ECMWF IFS operational analysis. No key.",
+        "signup": "https://open-meteo.com/en/docs/historical-weather-api",
+    },
+    {
+        "id": "nasa-power",
+        "label": "NASA POWER",
+        "group": "reanalysis",
+        "needs_key": False,
+        "key_name": None,
+        "hint": "NASA POWER hourly point, including longwave. No key.",
+        "signup": "https://power.larc.nasa.gov/",
+    },
+    {
+        "id": "open-meteo-best",
+        "label": "Best match",
+        "group": "forecast",
+        "needs_key": False,
+        "key_name": None,
+        "hint": "Open-Meteo historical forecast, local best model. No key.",
+        "signup": "https://open-meteo.com/en/docs/historical-forecast-api",
+    },
+    {
+        "id": "open-meteo-gfs",
+        "label": "NOAA GFS",
+        "group": "forecast",
+        "needs_key": False,
+        "key_name": None,
+        "hint": "NOAA GFS seamless historical forecast via Open-Meteo. No key.",
+        "signup": "https://open-meteo.com/en/docs/historical-forecast-api",
+    },
+    {
+        "id": "open-meteo-icon",
+        "label": "DWD ICON",
+        "group": "forecast",
+        "needs_key": False,
+        "key_name": None,
+        "hint": "DWD ICON seamless historical forecast via Open-Meteo. No key.",
+        "signup": "https://open-meteo.com/en/docs/historical-forecast-api",
     },
     {
         "id": "open-meteo-key",
-        "label": "Open-Meteo (API key)",
+        "label": "Open-Meteo key",
+        "group": "keyed",
         "needs_key": True,
         "key_name": "openmeteo",
         "hint": "Customer key from open-meteo.com, used as apikey= on the archive URL.",
         "signup": "https://open-meteo.com/",
     },
     {
-        "id": "nasa-power",
-        "label": "NASA POWER",
-        "needs_key": False,
-        "key_name": None,
-        "hint": "NASA POWER hourly point API. No key.",
-        "signup": "https://power.larc.nasa.gov/",
+        "id": "visualcrossing",
+        "label": "Visual Crossing",
+        "group": "keyed",
+        "needs_key": True,
+        "key_name": "visualcrossing",
+        "hint": "Timeline API key from visualcrossing.com. Hourly metric weather for a point.",
+        "signup": "https://www.visualcrossing.com/weather-api",
     },
     {
         "id": "cds-era5",
-        "label": "Copernicus CDS ERA5",
+        "label": "CDS ERA5",
+        "group": "keyed",
         "needs_key": True,
         "key_name": "cds",
-        "hint": "Requires a CDS API key (uid:key) from cds.climate.copernicus.eu before download.",
-        "signup": "https://cds.climate.copernicus.eu/",
+        "hint": "Copernicus CDS Personal Access Token. Accept the ERA5 licence first. Queue can take a few minutes.",
+        "signup": "https://cds.climate.copernicus.eu/how-to-api",
     },
 ]
 
@@ -67,7 +125,7 @@ def source_info(source_id: str) -> dict:
 def list_sources() -> list[dict]:
     rows = []
     for item in SOURCES:
-        row = {key: item[key] for key in ("id", "label", "needs_key", "hint", "signup") if key in item}
+        row = {key: item[key] for key in ("id", "label", "needs_key", "hint", "signup", "group") if key in item}
         row["has_key"] = bool(item["key_name"] and get_secret(item["key_name"]))
         rows.append(row)
     return rows

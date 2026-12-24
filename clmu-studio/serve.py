@@ -31,6 +31,7 @@ sys.path.insert(0, str(JULES_APP))
 from clmu_column import DEFAULTS, PRESETS, simulate, version_info
 from datasets import list_datasets, load_csv, resolve, save_upload
 from intent import interpret
+from workflow import run_workflow
 from places import catalog, locate, search
 from library import list_library
 from scales import SCALES, run_globe
@@ -194,6 +195,14 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/intent":
                 self._json(200, interpret(payload))
                 return
+            if path == "/api/workflow":
+                accept = self.headers.get("Accept") or ""
+                stream = "stream=1" in self.path or "ndjson" in accept or "text/event-stream" in accept
+                if stream:
+                    _stream_workflow(self, payload)
+                    return
+                self._json(200, run_workflow(payload))
+                return
             if path == "/api/keys":
                 source = str(payload.get("source") or "")
                 info = source_info(source)
@@ -245,6 +254,40 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(body)
+
+
+def _stream_workflow(handler: Handler, payload: dict) -> None:
+    handler.send_response(200)
+    handler.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Access-Control-Allow-Origin", "*")
+    handler.send_header("X-Accel-Buffering", "no")
+    handler.end_headers()
+
+    def emit(obj: dict) -> None:
+        handler.wfile.write((json.dumps(obj, ensure_ascii=False) + "\n").encode())
+        handler.wfile.flush()
+
+    def on_step(step: dict) -> None:
+        emit({"event": "step", **step})
+
+    try:
+        body = run_workflow(payload, on_step=on_step)
+        emit({"event": "done", "body": body})
+    except KeyRequired as exc:
+        emit(
+            {
+                "event": "done",
+                "body": {
+                    "error": str(exc),
+                    "needs_key": True,
+                    "source": exc.source,
+                    "steps": [],
+                },
+            }
+        )
+    except (KeyError, ValueError, json.JSONDecodeError) as exc:
+        emit({"event": "error", "error": str(exc)})
 
 
 def _inspect(dataset_id: str) -> dict:

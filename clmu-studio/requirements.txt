@@ -3,3 +3,5 @@ netCDF4
 xarray
 pandas
 tifffile
+camel-ai==0.2.78
+mcp>=1.9,<2

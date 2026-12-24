@@ -33,6 +33,20 @@
   var forcingId = "open-meteo";
   var sources = [];
   var pendingRun = false;
+  var spinupDays = 3;
+
+  function formatSpinup(days) {
+    days = Number(days) || 0;
+    if (!days) return "none";
+    if (days >= 365 && days % 365 === 0) return (days / 365) + " y";
+    if (days >= 365) return (days / 365).toFixed(1) + " y";
+    return days + " d";
+  }
+  var FORCE_GROUPS = [
+    ["reanalysis", "Reanalysis"],
+    ["forecast", "Historical forecast"],
+    ["keyed", "Needs an API key"]
+  ];
 
   function bootScales() {
     var box = document.getElementById("scale-pick");
@@ -74,15 +88,16 @@
       sources = [
         { id: "open-meteo", label: "Open-Meteo ERA5", needs_key: false, hint: "Public hourly archive." },
         { id: "nasa-power", label: "NASA POWER", needs_key: false, hint: "No key." },
-        { id: "open-meteo-key", label: "Open-Meteo (API key)", needs_key: true, hint: "Customer key required." },
-        { id: "cds-era5", label: "Copernicus CDS ERA5", needs_key: true, hint: "CDS API key required." }
+        { id: "open-meteo-key", label: "Open-Meteo (API key)", needs_key: true, hint: "Customer key required.", signup: "https://open-meteo.com/" },
+        { id: "visualcrossing", label: "Visual Crossing", needs_key: true, hint: "Timeline API key required.", signup: "https://www.visualcrossing.com/weather-api" },
+        { id: "cds-era5", label: "Copernicus CDS ERA5", needs_key: true, hint: "CDS token required.", signup: "https://cds.climate.copernicus.eu/how-to-api" }
       ];
     }
     var box = document.getElementById("forcing-pick");
     var keySelect = document.getElementById("key-source");
     box.innerHTML = "";
     keySelect.innerHTML = "";
-    sources.forEach(function (item) {
+    function addSourceButton(item) {
       var button = document.createElement("button");
       button.type = "button";
       button.dataset.source = item.id;
@@ -101,7 +116,19 @@
         option.textContent = item.label;
         keySelect.appendChild(option);
       }
+    }
+    FORCE_GROUPS.forEach(function (pair) {
+      var grouped = sources.filter(function (item) { return (item.group || "reanalysis") === pair[0]; });
+      if (!grouped.length) return;
+      var heading = document.createElement("p");
+      heading.className = "force-group";
+      heading.textContent = pair[1];
+      box.appendChild(heading);
+      grouped.forEach(addSourceButton);
     });
+    sources.filter(function (item) {
+      return FORCE_GROUPS.every(function (pair) { return (item.group || "reanalysis") !== pair[0]; });
+    }).forEach(addSourceButton);
     paintForcing();
     paintEngine();
   }
@@ -524,24 +551,31 @@
       reply.textContent = "Describe what you want to simulate first.";
       return;
     }
-    reply.textContent = "Interpreting your request…";
+    reply.textContent = "Planning…";
+    paintWorkflow([]);
     document.getElementById("ask-send").disabled = true;
+    var payload = {
+      text: text,
+      place: place,
+      scale: scaleId,
+      preset: preset,
+      engine: engine,
+      spinup_days: spinupDays,
+      start: document.getElementById("start-date").value,
+      end: document.getElementById("end-date").value
+    };
     try {
-      var response = await fetch("/api/intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: text,
-          place: place,
-          scale: scaleId,
-          preset: preset,
-          engine: engine,
-          start: document.getElementById("start-date").value,
-          end: document.getElementById("end-date").value
-        })
+      var body = await streamWorkflow(payload, function (steps) {
+        paintWorkflow(steps);
+        var last = steps[steps.length - 1];
+        if (last && last.detail) reply.textContent = (last.agent || "crew") + " · " + last.detail;
       });
-      var body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not read that.");
+      if (body && body.needs_key) {
+        applyIntent(body);
+        pendingRun = true;
+        openKeyDialog(body.source);
+        return;
+      }
       applyIntent(body);
     } catch (error) {
       reply.textContent = error.message || String(error);
@@ -550,9 +584,63 @@
     }
   }
 
+  async function streamWorkflow(payload, onSteps) {
+    var steps = [];
+    var response = await fetch("/api/workflow?stream=1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/x-ndjson" },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok && response.status !== 401) {
+      var failed = {};
+      try { failed = await response.json(); } catch (ignore) {}
+      throw new Error(failed.error || "Could not read that.");
+    }
+    if (!response.body || !response.body.getReader) {
+      var fallback = await response.json();
+      if (fallback.steps) onSteps(fallback.steps);
+      return fallback;
+    }
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buf = "";
+    var body = null;
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buf += decoder.decode(chunk.value, { stream: true });
+      var nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        var line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line) continue;
+        var event = JSON.parse(line);
+        if (event.event === "step") {
+          steps.push({
+            agent: event.agent,
+            tool: event.tool,
+            ok: event.ok !== false,
+            detail: event.detail
+          });
+          onSteps(steps);
+        } else if (event.event === "done") {
+          body = event.body || {};
+          if (body.steps && body.steps.length) onSteps(body.steps);
+        } else if (event.event === "error") {
+          throw new Error(event.error || "Could not read that.");
+        }
+      }
+    }
+    if (!body) throw new Error("The crew did not finish.");
+    return body;
+  }
+
   function applyIntent(body) {
     var replyText = body.reply || "";
-    document.getElementById("ask-reply").textContent = replyText + (body.source ? "  ·  " + body.source : "");
+    document.getElementById("ask-reply").textContent = replyText +
+      (body.framework ? "  ·  " + body.framework : "") +
+      (body.source && body.source !== body.framework ? "  ·  " + body.source : "");
+    paintWorkflow(body.steps || []);
     var bits = [];
     if (body.place) bits.push(body.place.label);
     if (body.start && body.end) bits.push(body.start + " → " + body.end);
@@ -560,6 +648,7 @@
     if (body.preset) bits.push(body.preset);
     if (body.weather) bits.push(body.weather);
     if (body.forcing) bits.push(body.forcing);
+    if (body.spinup_days != null) bits.push("spin-up " + formatSpinup(body.spinup_days));
     if (body.engine) bits.push(body.engine);
     document.getElementById("ask-intent").textContent = bits.join(" · ");
     if (body.place) setPlace(body.place);
@@ -568,10 +657,27 @@
     if (body.scale) scaleId = body.scale;
     if (body.preset) preset = "USURF";
     if (body.forcing) forcingId = body.forcing;
+    if (body.spinup_days != null) {
+      spinupDays = Number(body.spinup_days);
+      paintSpinup();
+    }
     if (body.engine) engine = body.engine;
     paintScales();
     paintForcing();
     paintEngine();
+    if (body.needs_key) {
+      pendingRun = body.action === "run";
+      openKeyDialog(body.source);
+      return;
+    }
+    if (body.result) {
+      result = body.result;
+      extras = body.result.scale === "country" ? body.result.points || [] : [];
+      showResult(body.result);
+      showStep(4);
+      draw(140);
+      return;
+    }
     if (body.action === "run" && (body.place || engine !== "clmu")) {
       showStep(3);
       fillSummary();
@@ -581,11 +687,27 @@
     if (body.place || body.start || body.scale || body.engine) showStep(3);
   }
 
+  function paintWorkflow(steps) {
+    var box = document.getElementById("ask-workflow");
+    if (!box) return;
+    if (!steps || !steps.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = steps.map(function (step) {
+      return "<li class=\"" + (step.ok ? "ok" : "err") + "\"><b>" +
+        (step.agent || "crew") + "</b>" + (step.tool || "") +
+        (step.detail ? " — " + step.detail : "") + "</li>";
+    }).join("");
+  }
+
   function sleep(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
-  function setRunStage(index, weatherText, surfaceText, columnText, chartText) {
+  function setRunStage(index, weatherText, surfaceText, columnText, chartText, spinupText) {
     var track = document.getElementById("run-track");
     if (!track) return;
     track.hidden = false;
@@ -597,6 +719,9 @@
     if (surfaceText) document.getElementById("stage-surface").textContent = surfaceText;
     if (columnText) document.getElementById("stage-column").textContent = columnText;
     if (chartText) document.getElementById("stage-charts").textContent = chartText;
+    if (spinupText && document.getElementById("stage-spinup")) {
+      document.getElementById("stage-spinup").textContent = spinupText;
+    }
   }
 
   function startRunFx() {
@@ -651,6 +776,15 @@
     var status = document.getElementById("run-status");
     var buttonA = document.getElementById("run-archive");
     var buttonB = document.getElementById("run-clear");
+    if (useArchive && engine === "clmu") {
+      var needed = currentSource();
+      if (needed.needs_key && !needed.has_key) {
+        pendingRun = true;
+        status.textContent = needed.label + " needs an API key. Paste it in the popup.";
+        openKeyDialog(needed.id);
+        return;
+      }
+    }
     buttonA.disabled = true;
     buttonB.disabled = true;
     document.body.classList.add("running");
@@ -673,7 +807,8 @@
         place: place,
         weather: useArchive ? "archive" : "clear-sky",
         forcing: forcingId,
-        source: forcingId
+        source: forcingId,
+        spinup_days: spinupDays
       };
       if (engine === "clmu") {
         status.textContent = useArchive
@@ -715,7 +850,19 @@
           : null
       );
       await sleep(reused || !useArchive ? 420 : 280);
-      setRunStage(2, null, null, hours ? "Spin-up + " + hours + " h" : "Integrating");
+      var spunHours = body.spinup_hours || (spinupDays * 24);
+      setRunStage(
+        2,
+        null,
+        null,
+        null,
+        null,
+        engine === "clmu"
+          ? (spinupDays ? formatSpinup(spinupDays) + " · " + spunHours + " h" : "Skipped")
+          : "JULES dump / namelist"
+      );
+      await sleep(280);
+      setRunStage(3, null, null, hours ? hours + " h analysis" : "Integrating");
       await sleep(360);
       result = body;
       extras = body.scale === "country" ? body.points || [] : [];
@@ -780,7 +927,7 @@
     line.textContent = document.getElementById("place-name").textContent + "  ·  " +
       document.getElementById("start-date").value + " → " + document.getElementById("end-date").value +
       "  ·  " + (names[scaleId] || scaleId) + "  ·  U-Surf  ·  " +
-      currentSource().label + "  ·  " + (engineNames[engine] || engine);
+      currentSource().label + "  ·  spin-up " + formatSpinup(spinupDays) + "  ·  " + (engineNames[engine] || engine);
   }
 
   function paintEngine() {
@@ -928,6 +1075,8 @@
       (body.place && body.place.lat != null ? " · " + Number(body.place.lat).toFixed(2) + "°, " + Number(body.place.lon).toFixed(2) + "°" : "") + "</dd>" +
       "<dt>Fields</dt><dd>" + (body.engine === "jules" ? "JULES NetCDF ERA5 at Kings College" : "2 m T, RH, 10 m wind, SW, rain · UTC") + "</dd>" +
       (body.library && body.library.path ? "<dt>Stored</dt><dd>" + shortPath(body.library.path) + (body.library.cached ? " · reused" : " · new download") + "</dd>" : "") +
+      (body.engine === "clmu" ? "<dt>Spin-up</dt><dd>" + (body.spinup_note || (body.spinup_days ? formatSpinup(body.spinup_days) + " (" + (body.spinup_hours || body.spinup_days * 24) + " h discarded)" : "none")) +
+        (body.spinup_rmse_c != null ? " · last-cycle RMSE " + body.spinup_rmse_c + " K" : "") + "</dd>" : "") +
       "</dl>";
   }
 
@@ -1229,13 +1378,27 @@
     var select = document.getElementById("key-source");
     var hint = document.getElementById("key-hint");
     var status = document.getElementById("key-status");
+    var signup = document.getElementById("key-signup");
     if (sourceId && select.querySelector('option[value="' + sourceId + '"]')) {
       select.value = sourceId;
       forcingId = sourceId;
       paintForcing();
+    } else if (!sourceId || !currentSource().needs_key) {
+      if (select.options.length) {
+        select.value = select.options[0].value;
+        forcingId = select.value;
+        paintForcing();
+      }
     }
     var source = currentSource();
-    hint.textContent = source.hint + (source.signup ? " Sign up: " + source.signup : "");
+    hint.textContent = pendingRun
+      ? source.label + " will download as soon as the key is saved. " + (source.hint || "")
+      : (source.hint || "Paste the archive API key.");
+    if (signup) {
+      signup.href = source.signup || "https://open-meteo.com/";
+      signup.textContent = "Get a " + source.label + " key";
+      signup.hidden = !source.signup && !source.needs_key;
+    }
     status.textContent = "";
     document.getElementById("key-value").value = "";
     dialog.showModal();
@@ -1277,10 +1440,29 @@
 
   document.getElementById("open-key").addEventListener("click", function () { openKeyDialog(forcingId); });
   document.getElementById("key-save").addEventListener("click", function () { saveKey(); });
+  document.getElementById("key-value").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      saveKey();
+    }
+  });
+  document.getElementById("key-source").addEventListener("change", function () {
+    forcingId = this.value;
+    paintForcing();
+    var source = currentSource();
+    var hint = document.getElementById("key-hint");
+    var signup = document.getElementById("key-signup");
+    hint.textContent = source.hint || "Paste the archive API key.";
+    if (signup) {
+      signup.href = source.signup || "https://open-meteo.com/";
+      signup.textContent = "Get a " + source.label + " key";
+    }
+  });
   document.getElementById("key-cancel").addEventListener("click", function () {
     pendingRun = false;
     document.getElementById("key-dialog").close();
   });
+  document.getElementById("key-dialog").addEventListener("cancel", function () { pendingRun = false; });
   document.getElementById("run-archive").addEventListener("click", function () { run(engine === "clmu"); });
   document.getElementById("run-clear").addEventListener("click", function () { run(false); });
   document.querySelectorAll("#engine-pick button").forEach(function (button) {
@@ -1307,6 +1489,33 @@
     document.getElementById("step-next").addEventListener("click", function () { showStep(step + 1); });
     showStep(0);
   }
+  function paintSpinup() {
+    document.querySelectorAll("#spinup-chips button").forEach(function (button) {
+      button.classList.toggle("active", Number(button.dataset.days) === Number(spinupDays));
+    });
+    var years = document.getElementById("spinup-years");
+    if (years && document.activeElement !== years) {
+      years.value = (spinupDays >= 365 && spinupDays % 365 === 0) ? String(spinupDays / 365) : "";
+    }
+  }
+  document.querySelectorAll("#spinup-chips button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      spinupDays = Number(button.dataset.days);
+      paintSpinup();
+      fillSummary();
+    });
+  });
+  var spinupYears = document.getElementById("spinup-years");
+  if (spinupYears) {
+    spinupYears.addEventListener("change", function () {
+      var years = Number(this.value);
+      if (!years || years < 1) return;
+      spinupDays = Math.min(30, Math.max(1, Math.round(years))) * 365;
+      paintSpinup();
+      fillSummary();
+    });
+  }
+  paintSpinup();
   document.querySelectorAll("#date-chips button").forEach(function (button) {
     button.addEventListener("click", function () {
       var when = new Date(document.getElementById("start-date").value + "T00:00:00Z");
