@@ -24,6 +24,8 @@ clmu-studio.zip
 __MACOSX/
 output/
 
+# JULES: keep the MetOffice clone local; publish extras in jules-overlay/
+jules/
 # JULES build products (source is upstream MetOffice/jules)
 jules/build/
 jules/.fcm-make/

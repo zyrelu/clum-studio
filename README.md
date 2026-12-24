@@ -9,7 +9,7 @@ entrypoints, and Kings College case files.
 |---|---|
 | `clmu-studio/` | Python CLMU column, globe UI, forcing library, Docker/MCP |
 | `jules_app/` | Wrapper that copies namelists and launches `jules.exe` |
-| `jules/` | [MetOffice/jules](https://github.com/MetOffice/jules) checkout plus local `example/` and `runs/kcl_default/` |
+| `jules-overlay/` | Local KCL namelists, ERA5 point forcing, spin-up dumps, and `custom.cfg` to copy onto a [MetOffice/jules](https://github.com/MetOffice/jules) checkout |
 | `urban-climate-bridge/src`, `scripts`, `docs`, `tests`, `configs` | Small helper code used around U-Surf / CLMU prep |
 
 ## Not in this repo
