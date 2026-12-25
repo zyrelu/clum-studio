@@ -597,6 +597,8 @@ class StudioCrew:
 
 
 def _camel_url() -> str:
+    if not LLM_URL:
+        raise ValueError("STUDIO_LLM_URL is not configured")
     url = LLM_URL.rstrip("/")
     if url.endswith("/chat/completions"):
         url = url[: -len("/chat/completions")]

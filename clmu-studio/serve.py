@@ -29,14 +29,15 @@ if NATIVE_LIB.is_dir():
 sys.path.insert(0, str(JULES_APP))
 
 from clmu_column import DEFAULTS, PRESETS, simulate, version_info
-from datasets import list_datasets, load_csv, resolve, save_upload
+from datasets import list_datasets, load_csv, resolve, save_upload, DATA_DIR
 from intent import interpret
 from workflow import run_workflow
 from places import catalog, locate, search
-from library import list_library
+from library import list_library, LIBRARY as STUDIO_LIBRARY
 from scales import SCALES, run_globe
 from api_keys import KeyRequired, list_sources, save_secret, source_info
 from workbench import forcing_series, list_surface_sets, present_surface_set, save_surface_set
+from usurf import USURF_DIR, available as usurf_available
 from jules_app.inputs import inspect_forcing
 from jules_app.namelist import JULES_MODES
 from jules_app.outputs import read_charts
@@ -48,12 +49,13 @@ from jules_app.runs import (
     register_builtin,
     tail_log,
 )
-from jules_app.settings import BUILTIN_RUN_DIR, JULES_EXE
+from jules_app.settings import BUILTIN_RUN_DIR, CASES_DIR, JULES_EXE
 
 STATIC = ROOT / "static"
 INDEX = STATIC / "index.html"
 WINDOWS = {"1d": 1, "7d": 7, "30d": 30}
 STAMP = "%Y-%m-%d %H:%M:%S"
+PORT = int(os.environ.get("PORT") or "8765")
 MODES = [
     {
         "id": "clmu",
@@ -111,7 +113,19 @@ class Handler(BaseHTTPRequestHandler):
         parts = [unquote(part) for part in path.split("/") if part]
         query = parse_qs(parsed.query)
         try:
-            if parts == ["api", "meta"]:
+            if parts == ["healthz"]:
+                body = {
+                    "ok": True,
+                    "jules_ready": JULES_EXE.is_file(),
+                    "usurf_ready": usurf_available(),
+                    "paths": {
+                        "library": str(STUDIO_LIBRARY),
+                        "datasets": str(DATA_DIR),
+                        "usurf": str(USURF_DIR),
+                        "cases": str(CASES_DIR),
+                    },
+                }
+            elif parts == ["api", "meta"]:
                 body = {
                     "version": version_info(),
                     "presets": PRESETS,
@@ -448,14 +462,20 @@ def _read_upload(handler: BaseHTTPRequestHandler) -> tuple[str, bytes, str | Non
 
 
 def main() -> None:
-    if BUILTIN_RUN_DIR.is_dir():
+    if (BUILTIN_RUN_DIR / "output").is_dir():
         register_builtin("kcl_default", BUILTIN_RUN_DIR)
-    server = ThreadingHTTPServer(("0.0.0.0", 8765), Handler)
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     server.request_queue_size = 128
     version = version_info()
     host = socket.gethostname()
     print(f"Land-surface studio  {version['tag']}", flush=True)
-    print(f"open http://{host}:8765  or  http://127.0.0.1:8765", flush=True)
+    print(
+        "paths: library={} datasets={} usurf={} cases={} jules={}".format(
+            STUDIO_LIBRARY, DATA_DIR, USURF_DIR, CASES_DIR, JULES_EXE
+        ),
+        flush=True,
+    )
+    print(f"open http://{host}:{PORT}  or  http://127.0.0.1:{PORT}", flush=True)
     shown = []
     try:
         for item in socket.getaddrinfo(host, None, socket.AF_INET):
@@ -468,7 +488,7 @@ def main() -> None:
     except OSError:
         pass
     for ip in shown:
-        print(f"open http://{ip}:8765", flush=True)
+        print(f"open http://{ip}:{PORT}", flush=True)
     server.serve_forever()
 
 

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-SECRETS_PATH = ROOT / "library" / "secrets.json"
+from library import LIBRARY
+
+SECRETS_PATH = LIBRARY / "secrets.json"
 
 ENV_MAP = {
     "openmeteo": "OPENMETEO_API_KEY",

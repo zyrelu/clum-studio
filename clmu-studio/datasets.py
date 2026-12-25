@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "datasets"
+DATA_DIR = Path(os.environ.get("STUDIO_DATA_DIR") or (ROOT / "datasets"))
+JULES_ROOT = Path(os.environ.get("JULES_ROOT") or (ROOT.parent / "jules"))
+_KCL_FORCING = JULES_ROOT / "example" / "forcing_data" / "UK-KingsCollege_era5_ml134_point_forcing_201103-201401.nc"
 BUILTIN = {
     "id": "kcl-era5",
     "kind": "netcdf",
     "label": "Kings College ERA5",
     "filename": "UK-KingsCollege_era5_ml134_point_forcing_201103-201401.nc",
-    "path": str((ROOT.parent / "jules" / "example" / "forcing_data" / "UK-KingsCollege_era5_ml134_point_forcing_201103-201401.nc")),
+    "path": str(_KCL_FORCING),
     "builtin": True,
 }
 
@@ -29,7 +32,7 @@ def list_datasets() -> list[dict]:
         meta = json.loads(path.read_text())
         if str(meta.get("id") or path.stem).startswith("globe-"):
             continue
-        if Path(meta["path"]).is_file():
+        if _locate(meta) is not None:
             rows.append(_public(meta))
     return rows
 
@@ -43,9 +46,31 @@ def resolve(dataset_id: str) -> dict:
     if not path.is_file():
         raise FileNotFoundError(f"unknown dataset {dataset_id}")
     meta = json.loads(path.read_text())
-    if not Path(meta["path"]).is_file():
+    located = _locate(meta)
+    if located is None:
         raise FileNotFoundError(meta["path"])
+    if str(located) != str(meta.get("path")):
+        meta = {**meta, "path": str(located)}
     return meta
+
+
+def _locate(meta: dict) -> Path | None:
+    """Find the dataset file, tolerating a moved data dir (container volumes).
+
+    The stored path may come from another machine (/home/..., /datadisk1/...);
+    fall back to the same file name under DATA_DIR.
+    """
+    raw = str(meta.get("path") or "")
+    candidates: list[Path] = []
+    if raw:
+        candidates.append(Path(raw))
+    for name in (meta.get("filename"), raw and Path(raw).name):
+        if name:
+            candidates.append(DATA_DIR / Path(str(name)).name)
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
 
 
 def save_upload(filename: str, content: bytes, dataset_id: str | None = None) -> dict:

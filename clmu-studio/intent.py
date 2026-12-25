@@ -28,7 +28,7 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-LLM_URL = os.environ.get("STUDIO_LLM_URL", "http://221.228.10.206:9012/v1/chat/completions")
+LLM_URL = os.environ.get("STUDIO_LLM_URL", "")
 LLM_MODEL = os.environ.get("STUDIO_LLM_MODEL", "DeepSeek-V4.1-Flash-1214")
 LLM_API_KEY = os.environ.get("STUDIO_LLM_API_KEY", "")
 _STAMP = "%Y-%m-%d"
@@ -159,6 +159,8 @@ def interpret(payload: dict) -> dict:
         raise ValueError("type a request first")
     if len(text) > 800:
         raise ValueError("keep the request under 800 characters")
+    if not LLM_URL:
+        return _normalize(_rules(text, payload), text, "rules")
     source = LLM_MODEL
     try:
         raw = _ask_model(text, payload)
@@ -223,6 +225,8 @@ def _ask_model(text: str, payload: dict) -> dict:
 
 
 def _complete(messages: list[dict]) -> str:
+    if not LLM_URL:
+        raise urllib.error.URLError("STUDIO_LLM_URL is not configured")
     url = LLM_URL.rstrip("/")
     if not url.endswith("/chat/completions"):
         url = url + "/v1/chat/completions"

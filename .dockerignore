@@ -1,0 +1,19 @@
+.git
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.pytest_cache
+**/.env
+**/.env.*
+.claude
+.cursor
+*.zip
+
+# Big / local-only trees: the studio image needs none of these
+urban-climate-bridge
+jules
+clmu-studio/library
+clmu-studio/runtime
+clmu-studio/containers/jules/context
+jules_app/cases
+jules_app/bin

@@ -1,6 +1,6 @@
 """On-disk library for downloaded forcing and sampled U-Surf parameters.
 
-Layout (under clmu-studio/library):
+Layout (under STUDIO_LIBRARY_DIR, default clmu-studio/library):
 
   forcing/era5/{latlon}/{start}_{end}.json
   forcing/era5/{latlon}/{start}_{end}.csv
@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-LIBRARY = ROOT / "library"
+LIBRARY = Path(os.environ.get("STUDIO_LIBRARY_DIR") or (ROOT / "library"))
 FORCING_ROOT = LIBRARY / "forcing"
 FORCING = FORCING_ROOT / "era5"
 SURFACE = LIBRARY / "surface" / "usurf"

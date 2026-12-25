@@ -17,6 +17,11 @@ clmu-studio/library/index.json
 clmu-studio/.venv/
 clmu-studio/runtime/
 clmu-studio/containers/jules/context/
+# jules.exe + shared libraries staged into the studio image context
+clmu-studio/containers/studio/native/bin/*
+clmu-studio/containers/studio/native/lib/*
+!clmu-studio/containers/studio/native/bin/.gitkeep
+!clmu-studio/containers/studio/native/lib/.gitkeep
 clmu-studio/static/*.bak
 clmu-studio/static/*.js.bak
 clmu-studio/static/*.html.bak
@@ -48,3 +53,4 @@ urban-climate-bridge/external/
 .claude/
 .cursor/
 *.swp
+.pi/
