@@ -37,6 +37,43 @@ and `example/{forcing_data,ancillary_data,initial_state}` (the same layout that
 U-Surf cell is found). `/opt/jules` is optional because the image already bakes
 the overlay + staged binary at that path.
 
+## JULES tree on the PVC (citybrain deployment)
+
+`jules.exe` exported on the build machine is linked against conda-forge
+`netcdf-fortran 4.6.4` (gfortran 14), _not_ against Ubuntu's `libnetcdff7`
+(4.5.4): the Ubuntu library loads but fails reading the spin-up dump with a
+garbled variable name. The JULES PVC therefore needs a `lib/` directory with
+the conda-forge closure next to `build/bin/jules.exe`:
+
+```text
+<JULES_ROOT>/build/bin/jules.exe
+<JULES_ROOT>/lib/libnetcdff.so.7, libnetcdf.so.22, libhdf5*.so.320,
+              libgfortran.so.5, libstdc++.so.6, libcurl.so.4, ...
+<JULES_ROOT>/runs/kcl_default/namelists/*.nml
+<JULES_ROOT>/example/forcing_data/UK-KingsCollege_...nc
+```
+
+To rebuild that library set:
+
+```bash
+micromamba create -y -p /tmp/ncenv -c conda-forge "netcdf-fortran=4.6.4=nompi_*_100"
+LD_LIBRARY_PATH=/tmp/ncenv/lib ldd jules.exe   # copy the non-glibc entries into <JULES_ROOT>/lib/
+```
+
+The image still keeps the overlay data (`example/ancillary_data`,
+`example/initial_state`, template namelists, KCL forcing) under `/opt/jules`;
+the Deployment mounts the PVC at `/data/jules`, copies `jules.exe` into an
+emptyDir (OSS mounts are not exec-safe) and sets:
+
+```text
+JULES_ROOT=/opt/jules
+JULES_EXE=/julesbin/jules.exe
+JULES_LIB=/data/jules/lib:/opt/jules/lib
+```
+
+The same PVC can become `JULES_ROOT` directly once `example/ancillary_data/`
+and `example/initial_state/` are copied into it.
+
 ## Environment
 
 | Variable | Default | Notes |
